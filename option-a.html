@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curtis Venn — Product, Automotive &amp; Landscape Photography</title>
+  <meta name="description" content="Curtis Venn is a Salt Lake City photographer shooting products, vehicles and Utah landscapes for small brands and local businesses. He also builds websites and apps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    /* ── Option A: work-first showcase ── */
+    .hero-a { padding: clamp(32px, 5vw, 64px) 0 clamp(48px, 7vw, 96px); }
+    .hero-a .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+    .hero-a h1 { margin: 1rem 0 1.2rem; }
+    .hero-a .lede { margin-bottom: 1.8rem; }
+    .hero-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .hero-collage { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; aspect-ratio: 1 / 0.95; }
+    .hero-collage .ph:first-child { grid-row: 1 / 3; }
+    @media (max-width: 860px) { .hero-a .wrap { grid-template-columns: 1fr; } }
+
+    .facts { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .facts ul { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .facts li { padding: 1.2rem 1rem; border-left: 1px solid var(--line); }
+    .facts li:first-child { border-left: 0; padding-left: 0; }
+    .facts b { display: block; font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; }
+    .facts span { color: var(--muted); font-size: 0.88rem; }
+    @media (max-width: 760px) {
+      .facts ul { grid-template-columns: 1fr 1fr; }
+      .facts li { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+      .facts li:nth-child(-n+2) { border-top: 0; }
+    }
+
+    .feature { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+    .feature-copy { position: sticky; top: calc(var(--nav-h) + 24px); }
+    .feature-copy h2 { margin: 0.8rem 0 1rem; }
+    .feature-copy p { color: var(--ink-2); margin-bottom: 1.4rem; }
+    .feature-copy .checks { margin-bottom: 1.6rem; }
+    .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .feature-grid .ph { aspect-ratio: 4 / 5; }
+    .feature-grid .ph.wide { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+    @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } .feature-copy { position: static; } }
+
+    .services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .service { display: flex; flex-direction: column; gap: 0.8rem; padding: 0; overflow: hidden; }
+    .service-img { aspect-ratio: 4 / 3; background: var(--bg-2); overflow: hidden; }
+    .service-img img { width: 100%; height: 100%; object-fit: cover; }
+    .service .body { padding: 0 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+    .service p { color: var(--muted); font-size: 0.93rem; flex: 1; }
+    .service .row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; margin-top: 0.4rem; }
+    @media (max-width: 1000px) { .services { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px)  { .services { grid-template-columns: 1fr; } }
+
+    .work-grid { display: grid; grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .work-grid .ph { aspect-ratio: 4 / 3; }
+    .work-grid .ph img { position: absolute; inset: 0; }
+    .work-grid .ph:nth-child(6n+1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+    @media (max-width: 600px) { .work-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
+
+    .builds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .build { text-decoration: none; display: flex; flex-direction: column; padding: 0; overflow: hidden; transition: transform .2s, border-color .2s; }
+    .build:hover { transform: translateY(-3px); border-color: var(--line-2); }
+    .build img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); }
+    .build .body { padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: 0.5rem; }
+    .build .pill { justify-self: start; }
+    .build p { color: var(--muted); font-size: 0.92rem; }
+    @media (max-width: 860px) { .builds { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="option-a.html">Curtis Venn<span>.</span></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="AI-portfolio.html">Apps &amp; AI</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a class="btn btn-primary btn-sm" href="#contact">Get a quote</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <!-- Hero: say what I do in one line, show it straight away -->
+  <section class="hero-a">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Salt Lake City, Utah</div>
+        <h1>Photos that help <span class="hl">sell the thing.</span></h1>
+        <p class="lede">I'm Curtis. I shoot products, vehicles and Utah landscapes for small brands and local businesses, and I build websites and apps on the side.</p>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href="#work">See the work</a>
+          <a class="btn btn-ghost" href="pricing.html">Prices</a>
+        </div>
+      </div>
+      <div class="hero-collage">
+        <figure class="ph" data-cat="product"><img src="img/product/dsc07819.jpg" data-full="img/product/dsc07819.jpg" alt="Red floral bow next to a twisted rope" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/dsc4208.jpg" data-full="img/auto/dsc4208.jpg" alt="Red sports car with white stripes under a neon sign" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/dsc07966.jpg" data-full="img/product/dsc07966.jpg" alt="Gingham hair bow on a Modern Piggy card" decoding="async"><figcaption>Product</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick answers to "what does it cost" -->
+  <section class="facts">
+    <div class="wrap">
+      <ul>
+        <li><b>Product</b><span>from $299 · up to 5 products</span></li>
+        <li><b>Automotive</b><span>from $149 · per vehicle</span></li>
+        <li><b>Landscape</b><span>prints &amp; licensing from $75</span></li>
+        <li><b>Websites</b><span>from $400 · single page</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Featured product project -->
+  <section class="section" id="featured">
+    <div class="wrap feature">
+      <div class="feature-copy reveal">
+        <span class="pill pill-accent">Featured project</span>
+        <h2>Modern Piggy hair bows</h2>
+        <p>Two looks for one product line: clean on-card shots that work in a shop listing, and lifestyle shots that show the bows actually being worn.</p>
+        <ul class="checks">
+          <li>On-card product shots</li>
+          <li>Lifestyle shots, outdoors and poolside</li>
+          <li>Crops sized for the shop and social</li>
+        </ul>
+        <a class="link-arrow" href="#work" data-jump="product">More product work →</a>
+      </div>
+      <div class="feature-grid">
+        <figure class="ph wide" data-cat="product"><img src="img/product/thumb/dsc07513.jpg" data-full="img/product/dsc07513.jpg" alt="Two yellow bows worn by the pool" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+        <figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07966.jpg" data-full="img/product/dsc07966.jpg" alt="Gingham hair bow on a Modern Piggy card" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc08107.jpg" data-full="img/product/dsc08107.jpg" alt="Snap clips on a Modern Piggy card against weathered wood" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+        <figure class="ph wide" data-cat="product"><img src="img/product/thumb/dsc07514.jpg" data-full="img/product/dsc07514.jpg" alt="Matching bows on two kids sitting poolside" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- All work, product first, filterable -->
+  <section class="section section-alt" id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Work</div>
+          <h2>Recent shoots</h2>
+        </div>
+        <div class="filters" data-filter-group="#gallery" role="group" aria-label="Filter photos">
+          <button class="filter" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" data-filter="product" aria-pressed="false">Product</button>
+          <button class="filter" data-filter="auto" aria-pressed="false">Automotive</button>
+          <button class="filter" data-filter="landscape" aria-pressed="false">Landscape</button>
+          <button class="filter" data-filter="portrait" aria-pressed="false">Portraits</button>
+        </div>
+      </div>
+      <div class="work-grid" id="gallery">
+        <figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07819.jpg" data-full="img/product/dsc07819.jpg" alt="Red floral bow next to a twisted rope" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc4208.jpg" data-full="img/auto/dsc4208.jpg" alt="Red sports car with white stripes under a neon sign" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dji_0590.jpg" data-full="img/landscape/dji_0590.jpg" alt="Badlands from the air" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07966.jpg" data-full="img/product/dsc07966.jpg" alt="Gingham hair bow on a Modern Piggy card" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc4174.jpg" data-full="img/auto/dsc4174.jpg" alt="Yellow classic muscle car in a showroom garage" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc02742.jpg" data-full="img/landscape/dsc02742.jpg" alt="Butte glowing at last light" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07513.jpg" data-full="img/product/dsc07513.jpg" alt="Two yellow bows worn by the pool" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image77.jpg" data-full="img/auto/image77.jpg" alt="White pickup on red rock under a deep blue sky" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05165.jpg" data-full="img/landscape/dsc05165.jpg" alt="Road toward a striped sandstone mesa" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc02904.jpg" data-full="img/product/dsc02904.jpg" alt="Backpack lit in warm orange light" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc4161.jpg" data-full="img/auto/dsc4161.jpg" alt="Sedan with the hood up on a dyno" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image489.jpg" data-full="img/portrait/image489.jpg" alt="Golden-hour portrait by a fence" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc08107.jpg" data-full="img/product/dsc08107.jpg" alt="Snap clips on a Modern Piggy card against weathered wood" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image117.jpg" data-full="img/auto/image117.jpg" alt="Silhouette of a person and truck on a hill at sunrise" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc02858.jpg" data-full="img/landscape/dsc02858.jpg" alt="Glowing slot canyon" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07514.jpg" data-full="img/product/dsc07514.jpg" alt="Matching bows on two kids sitting poolside" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc04556.jpg" data-full="img/auto/dsc04556.jpg" alt="Small Japanese van with a loaded roof box" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image550.jpg" data-full="img/portrait/image550.jpg" alt="Black and white portrait of two friends" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05194.jpg" data-full="img/landscape/dsc05194.jpg" alt="Peak above a green river valley" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image85.jpg" data-full="img/auto/image85.jpg" alt="Truck dwarfed by red canyon walls" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image300.jpg" data-full="img/portrait/image300.jpg" alt="Two friends twirling on a porch" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image124.jpg" data-full="img/auto/image124.jpg" alt="Pickup parked on a desert ridge" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dji_0595-2.jpg" data-full="img/landscape/dji_0595-2.jpg" alt="Lone spire in grey badlands, from the air" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image463.jpg" data-full="img/portrait/image463.jpg" alt="Laughing portrait in tall grass" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Services</div>
+          <h2>What I can shoot for you</h2>
+          <p>Flat, published prices. Full details and add-ons are on the pricing page.</p>
+        </div>
+        <a class="link-arrow" href="pricing.html">All prices →</a>
+      </div>
+      <div class="services">
+        <article class="card service reveal">
+          <div class="service-img"><img src="img/product/thumb/dsc07966.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <h3>Product</h3>
+            <p>Clean white or on-card shots for listings, plus lifestyle shots that show the product in use.</p>
+            <div class="row"><span class="price-from"><small>from</small>$299</span><a class="link-arrow" href="mailto:curtis.hi95@gmail.com?subject=Product%20shoot">Ask →</a></div>
+          </div>
+        </article>
+        <article class="card service reveal">
+          <div class="service-img"><img src="img/auto/thumb/dsc4174.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <h3>Automotive</h3>
+            <p>Listing photos for private sellers and dealers, or full showcase sets in the garage or out on the rock.</p>
+            <div class="row"><span class="price-from"><small>from</small>$149</span><a class="link-arrow" href="mailto:curtis.hi95@gmail.com?subject=Automotive%20shoot">Ask →</a></div>
+          </div>
+        </article>
+        <article class="card service reveal">
+          <div class="service-img"><img src="img/landscape/thumb/dji_0590.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <h3>Landscape</h3>
+            <p>Utah landscapes and drone work for prints, walls, websites and editorial use.</p>
+            <div class="row"><span class="price-from"><small>from</small>$75</span><a class="link-arrow" href="mailto:curtis.hi95@gmail.com?subject=Landscape%20licensing">Ask →</a></div>
+          </div>
+        </article>
+        <article class="card service reveal">
+          <div class="service-img"><img src="img/portrait/thumb/image489.jpg" alt="" loading="lazy"></div>
+          <div class="body">
+            <h3>Portraits</h3>
+            <p>Relaxed outdoor sessions for individuals, couples and small groups.</p>
+            <div class="row"><span class="price-from"><small>from</small>$199</span><a class="link-arrow" href="mailto:curtis.hi95@gmail.com?subject=Portrait%20session">Ask →</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Things I've built -->
+  <section class="section section-alt" id="builds">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Also</div>
+          <h2>I build things, too</h2>
+          <p>Apps, tools and websites I've made with AI. Websites start at $400.</p>
+        </div>
+        <a class="link-arrow" href="AI-portfolio.html">See how they were built →</a>
+      </div>
+      <div class="builds">
+        <a class="card build reveal" href="AI-portfolio.html#camera-roll-call">
+          <img src="img/ai/crc.jpg" alt="Camera Roll Call website" loading="lazy">
+          <div class="body">
+            <span class="pill pill-green"><span class="dot live"></span>In beta testing</span>
+            <h3>Camera Roll Call</h3>
+            <p>An iPhone party game: guess whose camera roll the photo came from. Phone to phone, no servers.</p>
+          </div>
+        </a>
+        <a class="card build reveal" href="AI-portfolio.html#frame">
+          <img src="img/ai/frame.jpg" alt="Frame film border editor" loading="lazy">
+          <div class="body">
+            <span class="pill">Browser tool · Live</span>
+            <h3>Frame</h3>
+            <p>Add real film-stock borders, sprocket holes and light burns to any photo, right in the browser.</p>
+          </div>
+        </a>
+        <a class="card build reveal" href="AI-portfolio.html#resume-builder">
+          <img src="img/ai/resume.jpg" alt="Resume Builder editor" loading="lazy">
+          <div class="body">
+            <span class="pill">Browser tool · Live</span>
+            <h3>Resume Builder</h3>
+            <p>Ten templates, live preview and PDF export. Your data never leaves the browser.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <div class="eyebrow" style="color:#e39a78">Contact</div>
+          <h2>Got something to shoot?</h2>
+          <p>Tell me what it is, roughly when, and where it'll be used. I'll reply with a price and a couple of dates.</p>
+        </div>
+        <div class="contact-actions">
+          <a href="mailto:curtis.hi95@gmail.com"><span>Email</span><span>curtis.hi95@gmail.com</span></a>
+          <a href="sms:8018157592"><span>Text</span><span>801-815-7592</span></a>
+          <a href="https://www.instagram.com/curtis_venn/" target="_blank" rel="noopener"><span>Instagram</span><span>@curtis_venn</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 Curtis Venn · Salt Lake City</span>
+    <ul class="footer-links">
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="AI-portfolio.html">Apps &amp; AI</a></li>
+      <li><a href="frame.html">Frame</a></li>
+      <li><a href="resumebuilder.html">Resume Builder</a></li>
+      <li><a href="https://www.linkedin.com/in/curtis-venn" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<nav class="opt-switch" aria-label="Layout options"><span>Layout</span><a href="option-a.html" aria-current="page">A</a><a href="option-b.html">B</a><a href="option-c.html">C</a></nav>
+
+<script src="assets/site.js"></script>
+<script>
+  // "More product work" jumps to the gallery with the Product filter on
+  document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', () => {
+    const b = document.querySelector('.filter[data-filter="' + a.dataset.jump + '"]');
+    if (b) b.click();
+  }));
+</script>
+</body>
+</html>

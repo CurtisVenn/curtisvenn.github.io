@@ -1,543 +1,544 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Work — Curtis Venn</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apps &amp; AI — Curtis Venn</title>
+  <meta name="description" content="An iPhone app in beta, two browser tools and a handful of business websites, all built by Curtis Venn with AI. What each one does, and how it was made.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ── Hero ── */
+    .ai-hero { padding: clamp(40px, 7vw, 96px) 0 clamp(32px, 5vw, 56px); }
+    .ai-hero h1 { margin: 0.9rem 0 1.2rem; max-width: 15ch; }
+    .ai-hero .lede { max-width: 58ch; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: clamp(28px, 4vw, 48px); }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
+    .stat b { display: block; font-family: var(--display); font-size: 2rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+    .stat span { color: var(--muted); font-size: 0.88rem; }
+    @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
 
-    :root {
-      --bg:        #0b0b0b;
-      --surface:   #131313;
-      --surface2:  #181818;
-      --border:    #1f1f1f;
-      --border2:   #2a2a2a;
-      --text:      #e4dfd8;
-      --muted:     #5e5a56;
-      --faint:     #2e2b28;
-      --accent:    #c8a96e;
-      --green:     #7aab8e;
-      --blue:      #7fa4c0;
-    }
+    .jump { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 1.4rem; }
+    .jump a { text-decoration: none; }
+    .jump a:hover .pill { background: var(--ink); color: #fff; }
 
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 300;
-      line-height: 1.7;
-    }
+    /* ── Project blocks ── */
+    .proj { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
+    .proj.alt { background: var(--surface); }
+    .proj-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin-bottom: clamp(24px, 3vw, 36px); }
+    .proj-title { display: flex; gap: 1rem; align-items: center; }
+    .proj-title img.icon { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+    .proj-title h2 { margin-top: 0.3rem; }
+    .proj-num { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+    .proj-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
-    /* ─── NAV ─── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      height: 58px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 3rem;
-      background: rgba(11,11,11,0.94);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      font-family: 'DM Serif Display', serif;
-      font-size: 1.1rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-    .nav-links { display: flex; gap: 2rem; list-style: none; }
-    .nav-links a {
-      font-size: 0.75rem;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover,
-    .nav-links a.active { color: var(--text); }
+    .split { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+    @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    .prose p { color: var(--ink-2); margin-bottom: 1rem; max-width: 60ch; }
+    .prose p:last-child { margin-bottom: 0; }
 
-    /* ─── HERO ─── */
-    .hero {
-      padding: 130px 3rem 70px;
-      max-width: 860px;
-      margin: 0 auto;
-      animation: fadeUp 0.5s ease both;
-    }
-    .kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 1.2rem;
-    }
-    .hero h1 {
-      font-family: 'DM Serif Display', serif;
-      font-size: clamp(2.4rem, 5.5vw, 3.8rem);
-      font-weight: 400;
-      line-height: 1.1;
-      margin-bottom: 1.4rem;
-    }
-    .hero h1 em { font-style: italic; color: var(--accent); }
-    .hero p {
-      font-size: 1rem;
-      color: var(--muted);
-      max-width: 520px;
-      line-height: 1.85;
+    .shot { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); box-shadow: 0 18px 50px -24px rgba(40,30,20,0.35); }
+    .shot img { width: 100%; }
+    .shot-bar { display: flex; gap: 6px; padding: 9px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
+    .shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+
+    .facts-t { width: 100%; border-collapse: collapse; font-size: 0.93rem; margin-top: 1.4rem; }
+    .facts-t th, .facts-t td { text-align: left; padding: 0.6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .facts-t th { font-weight: 500; color: var(--muted); width: 38%; padding-right: 1rem; }
+
+    .sub { margin-top: clamp(40px, 6vw, 64px); }
+    .sub > h3 { font-size: 1.35rem; margin-bottom: 0.4rem; }
+    .sub > p.muted { margin-bottom: 1.4rem; max-width: 60ch; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; counter-reset: s; list-style: none; }
+    .steps li { counter-increment: s; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.1rem 1.2rem; font-size: 0.93rem; color: var(--ink-2); }
+    .steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 600; font-size: 0.8rem; margin-bottom: 0.7rem; }
+    .steps b { color: var(--ink); }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .steps { grid-template-columns: 1fr; } }
+
+    /* Phone-to-phone diagram */
+    .p2p { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 32px); }
+    .phone { width: 92px; height: 150px; border-radius: 18px; border: 2.5px solid var(--ink); background: var(--surface); display: grid; place-items: center; text-align: center; font-size: 0.78rem; font-weight: 600; padding: 0.5rem; position: relative; }
+    .phone::before { content: ''; position: absolute; top: 8px; width: 26px; height: 5px; border-radius: 3px; background: var(--ink); }
+    .phone.many { box-shadow: 8px 8px 0 -2px var(--surface), 8px 8px 0 0 var(--ink), 16px 16px 0 -2px var(--surface), 16px 16px 0 0 var(--ink); }
+    .wire { position: relative; height: 2px; background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 14px); margin: 0 12px; }
+    .wire span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--bg); padding: 0.4rem 0.8rem; text-align: center; font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
+    .wire span b { display: block; color: var(--accent); font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; }
+    @media (max-width: 560px) {
+      .p2p { grid-template-columns: 1fr; justify-items: center; gap: 0; }
+      .wire { width: 2px; height: 110px; margin: 12px 0; background: repeating-linear-gradient(180deg, var(--accent) 0 8px, transparent 8px 14px); }
+      .phone.many { margin-right: 16px; }
     }
 
-    /* ─── PAGE LAYOUT ─── */
-    .page { max-width: 860px; margin: 0 auto; padding: 0 3rem 120px; }
+    /* Timeline */
+    .timeline { list-style: none; position: relative; display: grid; gap: 0; }
+    .timeline::before { content: ''; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+    .timeline li { position: relative; padding: 0 0 1.4rem 2.6rem; }
+    .timeline li::before { content: ''; position: absolute; left: 4px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-2); }
+    .timeline li.done::before { background: var(--ink); border-color: var(--ink); }
+    .timeline li.now::before { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 5px var(--green-bg); }
+    .timeline li.next::before { border-style: dashed; }
+    .timeline b { display: block; font-weight: 600; }
+    .timeline span { color: var(--muted); font-size: 0.93rem; }
+    .timeline .tag { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; margin-left: 0.4rem; color: var(--green); }
 
-    /* ─── PROJECT BLOCK ─── */
-    .project-block {
-      margin-bottom: 0;
-      animation: fadeUp 0.5s 0.1s ease both;
-    }
+    /* Approach cards */
+    .approach { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .approach .card { display: grid; gap: 0.6rem; align-content: start; }
+    .approach .card.wide { grid-column: 1 / -1; }
+    .approach .k { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+    .approach p { color: var(--ink-2); font-size: 0.95rem; }
+    .approach .why { color: var(--muted); font-size: 0.88rem; padding-top: 0.6rem; border-top: 1px dashed var(--line-2); }
+    .approach .why::before { content: 'Why: '; font-weight: 600; color: var(--ink-2); }
+    .proj.alt .approach .card { background: var(--bg); }
+    @media (max-width: 760px) { .approach { grid-template-columns: 1fr; } }
 
-    .project-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 2rem;
-      padding: 2.8rem 0 2rem;
-      border-top: 1px solid var(--border2);
-    }
-    .project-number {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.16em;
-      color: var(--muted);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-    .project-title-wrap { flex: 1; }
-    .project-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 0.35rem;
-    }
-    .label-amber { color: var(--accent); }
-    .label-green  { color: var(--green); }
-    .label-blue   { color: var(--blue); }
+    .feat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; margin-top: 1.2rem; }
+    @media (max-width: 520px) { .feat-list { grid-template-columns: 1fr; } }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
 
-    .project-name {
-      font-family: 'DM Serif Display', serif;
-      font-size: 1.75rem;
-      font-weight: 400;
-      line-height: 1.15;
-    }
-    .project-cta {
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.67rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      text-decoration: none;
-      border: 1px solid var(--border2);
-      color: var(--muted);
-      padding: 0.5rem 1.1rem;
-      border-radius: 2px;
-      transition: border-color 0.2s, color 0.2s;
-      white-space: nowrap;
-    }
-    .project-cta:hover { border-color: var(--accent); color: var(--accent); }
+    /* Site concepts */
+    .sites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .site { text-decoration: none; padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s; }
+    .site:hover { transform: translateY(-3px); }
+    .site img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+    .site .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.35rem; }
+    .site p { color: var(--muted); font-size: 0.9rem; }
+    @media (max-width: 860px) { .sites { grid-template-columns: 1fr; } }
 
-    .project-summary {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.8;
-      max-width: 600px;
-      padding-bottom: 2.2rem;
-    }
+    .small-projects { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .small-projects .card { display: grid; grid-template-columns: 140px 1fr; gap: 1.1rem; align-items: start; }
+    .small-projects img { border-radius: 8px; border: 1px solid var(--line); aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; }
+    .small-projects p { color: var(--muted); font-size: 0.92rem; margin: 0.3rem 0 0.6rem; }
+    @media (max-width: 860px) { .small-projects { grid-template-columns: 1fr; } }
+    @media (max-width: 460px) { .small-projects .card { grid-template-columns: 1fr; } }
 
-    /* ─── APPROACH SECTION ─── */
-    .approach-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--faint);
-      margin-bottom: 1.4rem;
-      padding-top: 0.2rem;
-      border-top: 1px solid var(--border);
-    }
+    /* Principles */
+    .principles { list-style: none; counter-reset: p; display: grid; gap: 0; border-top: 1.5px solid var(--ink); }
+    .principles li { counter-increment: p; display: grid; grid-template-columns: 56px 1fr 1.4fr; gap: 1.2rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+    .principles li::before { content: counter(p, decimal-leading-zero); font-family: var(--mono); font-size: 0.8rem; color: var(--accent); }
+    .principles b { font-family: var(--display); font-size: 1.2rem; font-weight: 650; letter-spacing: -0.01em; }
+    .principles span { color: var(--ink-2); }
+    @media (max-width: 760px) { .principles li { grid-template-columns: 40px 1fr; } .principles span { grid-column: 2; } }
 
-    .approach-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      overflow: hidden;
-      margin-bottom: 3.5rem;
-    }
-    .approach-entry {
-      background: var(--surface);
-      padding: 1.5rem 1.6rem;
-    }
-    .approach-entry.full { grid-column: 1 / -1; }
-
-    .entry-step {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.58rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
-    }
-    .entry-idea {
-      font-size: 0.88rem;
-      color: var(--text);
-      line-height: 1.65;
-      font-weight: 400;
-      margin-bottom: 0.55rem;
-    }
-    .entry-idea strong { color: var(--accent); font-weight: 500; }
-    .entry-idea .g { color: var(--green); font-weight: 500; }
-    .entry-idea .b { color: var(--blue); font-weight: 500; }
-
-    .entry-why {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.7;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--border);
-    }
-
-    /* ─── COMING SOON ─── */
-    .coming-section { padding-top: 1rem; }
-    .coming-header {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 1.4rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .coming-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .coming-card {
-      background: var(--surface);
-      padding: 1.4rem 1.4rem 1.6rem;
-    }
-    .coming-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.58rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--border2);
-      margin-bottom: 0.8rem;
-    }
-    .coming-title {
-      font-family: 'DM Serif Display', serif;
-      font-size: 1rem;
-      font-weight: 400;
-      color: #2e2b28;
-      line-height: 1.3;
-      margin-bottom: 0.4rem;
-    }
-    .coming-desc {
-      font-size: 0.75rem;
-      color: #252220;
-      line-height: 1.6;
-    }
-
-    /* ─── FOOTER ─── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2rem 3rem;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-    .footer-name {
-      font-family: 'DM Serif Display', serif;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .footer-links { display: flex; gap: 1.8rem; list-style: none; }
-    .footer-links a {
-      font-size: 0.7rem;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-    .footer-links a:hover { color: var(--text); }
-
-    /* ─── ANIM ─── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ─── RESPONSIVE ─── */
-    @media (max-width: 660px) {
-      nav { padding: 0 1.4rem; }
-      .nav-links { gap: 1.2rem; }
-      .hero, .page, footer { padding-left: 1.4rem; padding-right: 1.4rem; }
-      .approach-grid { grid-template-columns: 1fr; }
-      .coming-grid { grid-template-columns: 1fr; }
-      .project-top { flex-wrap: wrap; }
-    }
+    .bench { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .bench .card { border-style: dashed; background: transparent; }
+    .bench h3 { font-size: 1.05rem; margin: 0.6rem 0 0.4rem; }
+    .bench p { color: var(--muted); font-size: 0.9rem; }
+    @media (max-width: 760px) { .bench { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-  <nav>
-    <a class="nav-logo" href="https://curtisvenn.com/index.html">Curtis Venn</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="index.html">Curtis Venn<span>.</span></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
     <ul class="nav-links">
-      <li><a href="https://curtisvenn.com/index.html">Home</a></li>
-      <li><a href="https://curtisvenn.com/resumebuilder.html">Resume Builder</a></li>
-      <li><a href="https://curtisvenn.com/frame.html">Frame</a></li>
-      <li><a href="https://curtisvenn.com/ai.html" class="active">AI Work</a></li>
+      <li><a href="index.html">Photography</a></li>
+      <li><a href="AI-portfolio.html" aria-current="page">Apps &amp; AI</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a class="btn btn-primary btn-sm" href="#contact">Contact</a></li>
     </ul>
-  </nav>
-
-  <div class="hero">
-    <div class="kicker">/ AI Work</div>
-    <h1>Less prompting.<br><em>More thinking.</em></h1>
-    <p>A collection of things I've built with AI assistance — with a look at the decisions behind the prompts. The goal isn't to show I can use tools. It's to show I know what to ask for, and why.</p>
   </div>
+</header>
 
-  <div class="page">
-
-    <!-- ══ 01 RESUME BUILDER ══ -->
-    <div class="project-block">
-      <div class="project-top">
-        <div class="project-number">01</div>
-        <div class="project-title-wrap">
-          <div class="project-label label-amber">Web App · Claude + ChatGPT</div>
-          <div class="project-name">Resume Builder</div>
-        </div>
-        <a class="project-cta" href="https://curtisvenn.com/resumebuilder.html" target="_blank">View Live ↗</a>
+<main>
+  <!-- ══ Hero ══ -->
+  <section class="ai-hero">
+    <div class="wrap">
+      <div class="eyebrow">Apps &amp; AI</div>
+      <h1>Things I've built <span class="hl">with AI.</span></h1>
+      <p class="lede">I'm a photographer, not a trained developer. Everything on this page is real and working: I came up with the idea, set the rules, and tested it until it was right, and AI (mostly Claude Code) wrote most of the code. Here's what each project does and how I got it built.</p>
+      <div class="stats">
+        <div class="stat reveal"><b>1</b><span>iPhone app, in beta testing</span></div>
+        <div class="stat reveal"><b>2</b><span>free browser tools, live</span></div>
+        <div class="stat reveal"><b>3</b><span>small-business website concepts</span></div>
+        <div class="stat reveal"><b>0</b><span>lines of Swift I'd written before the app</span></div>
       </div>
-
-      <p class="project-summary">
-        A fully in-browser resume editor with real-time preview, eight color themes, AI-generated summary writing, and one-click PDF export. No frameworks, no backend — built with plain HTML, CSS, and vanilla JavaScript across a few focused sessions.
-      </p>
-
-      <div class="approach-label">Approach</div>
-      <div class="approach-grid">
-
-        <div class="approach-entry full">
-          <div class="entry-step">Foundation</div>
-          <div class="entry-idea">Led with the <strong>interaction model before any visual details</strong> — two-panel layout, live preview updating as you type. Set hard constraints upfront: no frameworks, no external dependencies, everything runs in a single file.</div>
-          <div class="entry-why">Constraints set early shape the entire architecture. Specifying "no frameworks" before anything else meant the output was lean and portable from the first draft, not something I'd have to refactor later.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Theming + Persistence</div>
-          <div class="entry-idea">Requested <strong>color themes and auto-save together</strong> in a single pass, since both need to read and write the same state. Themes via CSS custom properties; persistence via localStorage.</div>
-          <div class="entry-why">Asking for related features together avoids integration conflicts. Two separate prompts here would likely produce two implementations that don't share data cleanly.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">AI Summary Feature</div>
-          <div class="entry-idea">Specified that the AI Write button should <strong>pull context from the live form fields dynamically</strong> — name, title, experience — not from hardcoded values. Used a second model (ChatGPT) to cross-check the API integration layer.</div>
-          <div class="entry-why">Naming the data source explicitly got a real dynamic implementation, not a placeholder. Using a second model on a distinct technical piece is a useful way to pressure-test output.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">PDF Export</div>
-          <div class="entry-idea">Specified the <strong>native browser print API only</strong>, no third-party library. Explicitly called out that the accent color CSS variable needed to survive into the print stylesheet — a detail the model would have missed without the nudge.</div>
-          <div class="entry-why">Zero-dependency solutions are more durable. Small specifics like "carry the color variable through to print" are exactly where AI output quality diverges — the model does what you say, not what you meant.</div>
-        </div>
-
-      </div>
+      <nav class="jump" aria-label="Projects">
+        <a href="#camera-roll-call"><span class="pill pill-green"><span class="dot live"></span>Camera Roll Call</span></a>
+        <a href="#frame"><span class="pill">Frame</span></a>
+        <a href="#resume-builder"><span class="pill">Resume Builder</span></a>
+        <a href="#client-sites"><span class="pill">Business websites</span></a>
+        <a href="#odds-and-ends"><span class="pill">Odds &amp; ends</span></a>
+        <a href="#how-i-work"><span class="pill pill-accent">How I work with AI</span></a>
+      </nav>
     </div>
+  </section>
 
-    <!-- ══ 02 FRAME ══ -->
-    <div class="project-block">
-      <div class="project-top">
-        <div class="project-number">02</div>
-        <div class="project-title-wrap">
-          <div class="project-label label-green">Browser App · Claude</div>
-          <div class="project-name">Frame — Film Border Studio</div>
+  <!-- ══ 01 CAMERA ROLL CALL ══ -->
+  <section class="proj alt" id="camera-roll-call">
+    <div class="wrap">
+      <div class="proj-head">
+        <div class="proj-title">
+          <img class="icon" src="camera-roll-call/icon.jpg" alt="Camera Roll Call app icon">
+          <div>
+            <div class="proj-num">01 · iPhone app · Swift · Claude Code</div>
+            <h2>Camera Roll Call</h2>
+          </div>
         </div>
-        <a class="project-cta" href="https://curtisvenn.com/frame.html" target="_blank">View Live ↗</a>
+        <div class="proj-links">
+          <span class="pill pill-green"><span class="dot live"></span>In beta testing on TestFlight</span>
+        </div>
       </div>
 
-      <p class="project-summary">
-        A canvas-based photo editing tool for adding authentic film borders and light burns. Supports film stock presets (35mm, 120 medium format, specialty), adjustable rebate text, sprocket holes, DX barcodes, and interactive light leak placement — all processed locally in the browser and exported at full resolution.
-      </p>
-
-      <div class="approach-label">Approach</div>
-      <div class="approach-grid">
-
-        <div class="approach-entry full">
-          <div class="entry-step">Canvas Pipeline</div>
-          <div class="entry-idea">Opened by describing the <strong>full render pipeline as a sequence</strong> — load → crop → draw border → composite burn → export — before any feature details. Established that all processing had to be client-side with no file uploads to a server.</div>
-          <div class="entry-why">Canvas compositing order is hard to refactor. Describing the pipeline as a sequence meant the layering logic was correct from the first output rather than something discovered mid-build.</div>
+      <div class="split">
+        <div class="prose">
+          <p><strong>A party game for iPhone: whose photo is it?</strong> Everyone in the room joins with a 4-letter code and approves a few random photos or videos from their own camera roll. Then a photo pops up on every phone at once, and you race to guess whose it is. Fast and right scores big, and fooling your friends with your own photos scores too.</p>
+          <p>It's built around one idea: party apps shouldn't need your account, your money or your photos on someone's server. So there isn't a server. Phones talk straight to each other, nothing leaves your phone until you approve it, and there are no ads, purchases or tracking.</p>
+          <p>I'd never written Swift before this. I brought the idea, the rules and the testing; Claude Code wrote the app, ran it on simulators, and took it all the way through signing and TestFlight. It's being tested with real groups now.</p>
+          <table class="facts-t">
+            <tr><th>Players</th><td>2 to 16, in the same room</td></tr>
+            <tr><th>Connection</th><td>Encrypted, phone to phone over Wi-Fi and Bluetooth. No server.</td></tr>
+            <tr><th>Accounts</th><td>None</td></tr>
+            <tr><th>Modes</th><td>Photos, short video clips, or a mix</td></tr>
+            <tr><th>Price</th><td>Free. No ads, purchases or analytics.</td></tr>
+            <tr><th>Status</th><td>Beta testing on TestFlight, App Store release next</td></tr>
+          </table>
+          <div class="proj-links" style="margin-top:1.4rem">
+            <a class="btn btn-dark btn-sm" href="camera-roll-call/">App page</a>
+            <a class="btn btn-ghost btn-sm" href="camera-roll-call/privacy.html">Privacy policy</a>
+            <a class="btn btn-ghost btn-sm" href="camera-roll-call/support.html">Support</a>
+          </div>
         </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Film Stock Presets</div>
-          <div class="entry-idea">Described the visual character of each stock — <strong>frame dimensions, rebate typography, sprocket geometry, grain behavior</strong> — using real film references (35mm vs 120 medium format) as anchors rather than abstract "film effect" language.</div>
-          <div class="entry-why">Domain-specific description produces domain-specific output. "Add a film effect" gets you a generic filter. Describing what the actual film looks like gets you something that looks like the actual film.</div>
+        <div>
+          <div class="shot reveal"><div class="shot-bar"><i></i><i></i><i></i></div><img src="img/ai/crc.jpg" alt="The Camera Roll Call website" loading="lazy"></div>
         </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Interactive Light Burns</div>
-          <div class="entry-idea">Framed light burns as a <strong>distinct interaction mode</strong> — click-to-place on the canvas, separate from the default pan behavior — with independent controls for intensity, spread, feather, color, and blend mode defined upfront.</div>
-          <div class="entry-why">Naming the mode switch (pan vs. place burn) solved the interaction conflict before it existed as a bug. UX states defined in the prompt produce cleaner code than behavior described after something breaks.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Before / After Toggle</div>
-          <div class="entry-idea">Asked for a <strong>hold-to-compare interaction</strong> tied directly to the raw canvas layer — not a visual re-render or state reset. Pressing shows the original; releasing returns to edited. One interaction, zero latency.</div>
-          <div class="entry-why">Specifying the implementation mechanism ("layer toggle, not re-render") prevented a laggy solution. Performance constraints belong in the prompt — they determine whether the output actually feels good to use.</div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ══ 03 THIS WEBSITE ══ -->
-    <div class="project-block">
-      <div class="project-top">
-        <div class="project-number">03</div>
-        <div class="project-title-wrap">
-          <div class="project-label label-blue">Portfolio Site · Claude</div>
-          <div class="project-name">curtisvenn.com</div>
-        </div>
-        <a class="project-cta" href="https://curtisvenn.com/index.html" target="_blank">View Site ↗</a>
       </div>
 
-      <p class="project-summary">
-        A photography portfolio site built from scratch — dark aesthetic, section-based single-page layout, lightbox gallery, and multiple standalone pages. Designed collaboratively with AI, with every page as a single self-contained HTML file for zero-friction hosting and editing.
-      </p>
-
-      <div class="approach-label">Approach</div>
-      <div class="approach-grid">
-
-        <div class="approach-entry full">
-          <div class="entry-step">Design Direction</div>
-          <div class="entry-idea">Led with <strong>tone and audience before layout or components</strong>. Described the feeling (dark, editorial, unhurried) and who would be looking at it (photography clients, potential collaborators). Let the model propose a visual direction, then refined from there.</div>
-          <div class="entry-why">Starting with tone produces design decisions that serve a purpose. Starting with a feature list produces something functional but characterless — a site that could belong to anyone.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Single-File Constraint</div>
-          <div class="entry-idea">Intentionally specified <strong>one HTML file per page, all CSS and JS inline</strong>, no build tools, no dependencies. The site needed to be hostable on any static host and editable by hand without a dev environment.</div>
-          <div class="entry-why">The constraint was an asset. When the model can't use a framework, it writes leaner, more direct code. Artificial limitations often produce better outputs than open-ended freedom.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Gallery Behavior</div>
-          <div class="entry-idea">Described the gallery in terms of <strong>user flow, not DOM structure</strong> — click a photo, full-screen overlay, navigate by arrow or swipe, click outside to close. The implementation followed from the behavior, not the other way around.</div>
-          <div class="entry-why">Describing what a user does produces better interaction code than describing what elements should render. Define the experience; let the model handle the markup.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Copy Direction</div>
-          <div class="entry-idea">Used AI to draft initial headline and section copy with a <strong>voice direction and a job for each section to accomplish</strong> — then rewrote anything that didn't sound right. The prompt shaped the output; the edit made it mine.</div>
-          <div class="entry-why">"Write copy for a photography website" produces generic copy. "Understated, confident, not salesy — this section needs to explain what I shoot and why someone should book" produces a starting point worth editing.</div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ══ 04 CAMERA ROLL CALL ══ -->
-    <div class="project-block">
-      <div class="project-top">
-        <div class="project-number">04</div>
-        <div class="project-title-wrap">
-          <div class="project-label label-green">iPhone App · Claude Code</div>
-          <div class="project-name">Camera Roll Call</div>
-        </div>
-        <a class="project-cta" href="https://curtisvenn.com/camera-roll-call/" target="_blank">View App ↗</a>
+      <div class="sub">
+        <h3>How a game works</h3>
+        <p class="muted">Five minutes from "what should we do" to the first round.</p>
+        <ol class="steps">
+          <li><b>Host a game.</b> One person taps Host and reads out a 4-letter code. Everyone else joins with it.</li>
+          <li><b>Pick your photos.</b> The app draws a random batch from your camera roll. Tap away anything private, approve the rest.</li>
+          <li><b>Guess fast.</b> A photo appears on every phone. Pick whose it is before the timer runs out.</li>
+          <li><b>Pass it on.</b> Play again and the next person hosts, so no single phone does all the work.</li>
+        </ol>
       </div>
 
-      <p class="project-summary">
-        A party game for iPhone: everyone in the room joins with a 4-letter code, approves a few random photos or videos from their own camera roll, then races to guess whose each one is. Up to 16 players, phone to phone, with no accounts, no servers and no ads. I'd never written Swift before this. I brought the idea and the rules; Claude Code wrote the app, ran it on simulators, and took it from an idea to TestFlight and App Store submission under the Plain and Simple name.
-      </p>
-
-      <div class="approach-label">Approach</div>
-      <div class="approach-grid">
-
-        <div class="approach-entry full">
-          <div class="entry-step">Principles First</div>
-          <div class="entry-idea">Before any screens, I wrote down the <strong>non-negotiables: free, private, same room only</strong>. Nothing leaves your phone until you approve it, no backend, no sign-up. Those went into a project brief the AI read at the start of every session, along with the decisions already made so they didn't get relitigated.</div>
-          <div class="entry-why">A written brief is the difference between a collaborator and a slot machine. When the AI knows the principles, it makes the hundred small calls (what to store, what to send, what to say in the privacy policy) the way I would.</div>
+      <div class="sub">
+        <h3>Where your photos go</h3>
+        <p class="muted">To the phones in the room, and nowhere else. Photos are resized and re-encoded before they're sent, which strips location and camera details.</p>
+        <div class="p2p" role="img" aria-label="Photos go from your iPhone directly to your friends' iPhones, with no account, server or anyone in between.">
+          <div class="phone">Your<br>iPhone</div>
+          <div class="wire"><span><b>NOTHING HERE</b>no account · no server · no one in between</span></div>
+          <div class="phone many">Friends'<br>iPhones</div>
         </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Working End to End</div>
-          <div class="entry-idea">I asked for a <strong>playable game before a polished one</strong>. The AI ran several iPhone simulators side by side so they found each other and played full games, which caught real bugs long before a real phone was involved. When real phones did fail to connect, it reproduced the failure on simulators and fixed it.</div>
-          <div class="entry-why">For a multiplayer game, nothing is true until two devices actually talk. Asking it to prove things worked, not just compile, kept the feedback loop honest.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Players Decide</div>
-          <div class="entry-idea">One standing rule: <strong>if it's a game option, put it in settings</strong>. Rounds, timers, scoring, photo or video mode, and filters are all up to the host, plus presets for a quick game. The AI saved that rule and applied it to every feature after.</div>
-          <div class="entry-why">Every group plays differently. A rule stated once beats re-asking for the same thing on each feature.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Scaling Up</div>
-          <div class="entry-idea">Started at 8 players. When I asked for 16, I added the <strong>constraint that no single phone should do all the work</strong>. The result: the host role rotates to the next player between games, and everyone stays in the room.</div>
-          <div class="entry-why">Stating the real worry (one phone overheating as the hub) rather than only the number produced a better design than "make it bigger" would have.</div>
-        </div>
-
-        <div class="approach-entry">
-          <div class="entry-step">Shipping It</div>
-          <div class="entry-idea">The AI handled signing, TestFlight, screenshots, the App Store listing and reviewer notes through Apple's API, under a <strong>hard scope rule: touch this app and nothing else</strong> on the shared developer account.</div>
-          <div class="entry-why">Giving AI access to real accounts is fine when the boundaries are explicit, written down, and checked before every change.</div>
-        </div>
-
       </div>
-    </div>
 
-    <!-- ══ COMING UP ══ -->
-    <div class="coming-section">
-      <div class="coming-header">Coming Up</div>
-      <div class="coming-grid">
-        <div class="coming-card">
-          <div class="coming-num">05</div>
-          <div class="coming-title">Client Comms System</div>
-          <div class="coming-desc">Prompt templates for booking follow-ups, shoot briefs, and delivery emails that hold a consistent voice without starting from scratch each time.</div>
+      <div class="sub split">
+        <div>
+          <h3>How it got built</h3>
+          <p class="muted" style="margin-top:.4rem">From a written brief to beta testers.</p>
+          <ol class="timeline" style="margin-top:1.4rem">
+            <li class="done"><b>Wrote the brief</b><span>Free, private, same room only. The AI read it at the start of every session.</span></li>
+            <li class="done"><b>First playable game</b><span>Several iPhone simulators found each other and played full games before any real phone was involved.</span></li>
+            <li class="done"><b>Real phones</b><span>When real devices failed to connect, the AI reproduced the failure on simulators and fixed it.</span></li>
+            <li class="done"><b>Rules into settings</b><span>Rounds, timers, scoring, video mode, filters and presets (Quick, Classic, Marathon, Hard).</span></li>
+            <li class="done"><b>8 players → 16</b><span>Added a rotating host so no one phone overheats as the hub.</span></li>
+            <li class="done"><b>Safety</b><span>Report and block, pull a photo mid-round, and approve again whenever the mode changes.</span></li>
+            <li class="now"><b>Beta testing <span class="tag">Now</span></b><span>On TestFlight with real groups, fixing what real parties turn up.</span></li>
+            <li class="next"><b>App Store release</b><span>Once testing settles down.</span></li>
+          </ol>
         </div>
-        <div class="coming-card">
-          <div class="coming-num">06</div>
-          <div class="coming-title">Shoot Planner Tool</div>
-          <div class="coming-desc">An interactive planner that takes location, time of day, and shoot type and surfaces lighting conditions, gear suggestions, and angle ideas.</div>
+        <div>
+          <h3>What I'd point out</h3>
+          <ul class="checks" style="margin-top:1.2rem">
+            <li>Up to 16 phones in one game with no server in the middle</li>
+            <li>Hard mode starts each photo blurred and sharpens it as the clock runs down</li>
+            <li>Leave the app mid-game and it keeps your place; drop off and it rejoins on its own</li>
+            <li>Reporting a photo removes it from every phone at once</li>
+            <li>Video clips are trimmed to a few seconds and re-encoded before sending</li>
+            <li>App Store listing, screenshots, privacy policy and reviewer notes done too</li>
+          </ul>
         </div>
-        <div class="coming-card">
-          <div class="coming-num">07</div>
-          <div class="coming-title">AI Listing Copy</div>
-          <div class="coming-desc">A structured prompt system for generating consistent, on-brand descriptions across portfolio categories and the pricing page.</div>
+      </div>
+
+      <div class="sub">
+        <h3>How I directed it</h3>
+        <p class="muted">The decisions that mattered more than any single prompt.</p>
+        <div class="approach">
+          <div class="card wide reveal">
+            <div class="k">Principles first</div>
+            <p>Before any screens, I wrote down the <strong>non-negotiables: free, private, same room only</strong>. Nothing leaves your phone until you approve it, no backend, no sign-up. Those went into a project brief, along with decisions already made so they didn't get argued again every session.</p>
+            <p class="why">A written brief turns the AI from a slot machine into a collaborator. When it knows the principles, it makes the hundred small calls (what to store, what to send, what to say in the privacy policy) the way I would.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Prove it works</div>
+            <p>I asked for a <strong>playable game before a polished one</strong>, and for it to prove things worked by running multiple simulators against each other, not just by compiling.</p>
+            <p class="why">For a multiplayer game nothing is true until two devices actually talk. It kept the feedback loop honest.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Players decide</div>
+            <p>One standing rule: <strong>if it's a game option, put it in settings</strong>. The AI saved that rule and applied it to every feature after.</p>
+            <p class="why">Every group plays differently, and a rule stated once beats asking again on every feature.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Say the real worry</div>
+            <p>When I went from 8 to 16 players I added that <strong>no single phone should do all the work</strong>. That's where the rotating host came from.</p>
+            <p class="why">Naming the actual concern (one phone overheating) got a better design than "make it bigger" would have.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Hard boundaries</div>
+            <p>The AI handled signing, TestFlight and the App Store listing through Apple's API under one rule: <strong>touch this app and nothing else</strong> on the developer account.</p>
+            <p class="why">Giving AI access to real accounts is fine when the limits are explicit, written down and checked before each change.</p>
+          </div>
         </div>
       </div>
     </div>
+  </section>
 
-  </div>
+  <!-- ══ 02 FRAME ══ -->
+  <section class="proj" id="frame">
+    <div class="wrap">
+      <div class="proj-head">
+        <div class="proj-title">
+          <div>
+            <div class="proj-num">02 · Browser tool · Claude</div>
+            <h2>Frame — film border studio</h2>
+          </div>
+        </div>
+        <div class="proj-links">
+          <span class="pill"><span class="dot"></span>Live</span>
+          <a class="btn btn-dark btn-sm" href="frame.html">Open Frame ↗</a>
+        </div>
+      </div>
+      <div class="split">
+        <div class="shot reveal"><div class="shot-bar"><i></i><i></i><i></i></div><img src="img/ai/frame.jpg" alt="Frame with a Kodak Portra 400 border and a warm light burn applied to a desert photo" loading="lazy"></div>
+        <div class="prose">
+          <p>A tool I wanted for my own photos: drop in an image and give it an authentic film border, with the right frame numbers, edge printing, sprocket holes and DX codes for the stock, plus light burns you can place by clicking on the photo. Everything happens in your browser; nothing is uploaded.</p>
+          <ul class="checks feat-list">
+            <li>35mm and 120 formats</li>
+            <li>Crops: 3:2, 6×6, 645, 6×7, XPan and more</li>
+            <li>Click-to-place light burns</li>
+            <li>Double exposures</li>
+            <li>Grain and vignette</li>
+            <li>Hold to compare before / after</li>
+            <li>Undo and full-resolution export</li>
+            <li>No uploads, no account</li>
+          </ul>
+          <div class="chips">
+            <span class="pill">Portra 400</span><span class="pill">Ektar 100</span><span class="pill">Velvia 50</span><span class="pill">HP5 Plus</span><span class="pill">Tri-X 400</span><span class="pill">CineStill 50D</span><span class="pill">CineStill 800T</span><span class="pill">LomoChrome Purple</span><span class="pill">+ more</span>
+          </div>
+        </div>
+      </div>
+      <div class="sub">
+        <div class="approach">
+          <div class="card reveal">
+            <div class="k">Describe the pipeline</div>
+            <p>I opened by laying out the <strong>whole render order</strong>: load → crop → border → light burn → export, all client-side.</p>
+            <p class="why">Layer order on a canvas is painful to change later. Getting it right in the first prompt meant it never had to be.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Use real references</div>
+            <p>I described each stock by its <strong>real frame size, edge text and sprocket layout</strong>, not "add a film effect".</p>
+            <p class="why">Specific descriptions get specific results. Vague ones get a generic filter.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Name the modes</div>
+            <p>Burns are a <strong>separate "place burn" mode</strong>, distinct from panning the photo, with their own intensity, spread, feather and colour controls.</p>
+            <p class="why">Naming the mode switch up front solved a click conflict before it became a bug.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Say how, when it matters</div>
+            <p>Before/after is a <strong>layer toggle, not a re-render</strong>: press to see the original, release to go back.</p>
+            <p class="why">Putting the performance requirement in the prompt is what made it feel instant.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <footer>
-    <div class="footer-name">Curtis Venn</div>
+  <!-- ══ 03 RESUME BUILDER ══ -->
+  <section class="proj alt" id="resume-builder">
+    <div class="wrap">
+      <div class="proj-head">
+        <div class="proj-title">
+          <div>
+            <div class="proj-num">03 · Browser tool · Claude + ChatGPT</div>
+            <h2>Resume Builder</h2>
+          </div>
+        </div>
+        <div class="proj-links">
+          <span class="pill"><span class="dot"></span>Live</span>
+          <a class="btn btn-dark btn-sm" href="resumebuilder.html">Open Resume Builder ↗</a>
+        </div>
+      </div>
+      <div class="split">
+        <div class="prose">
+          <p>A free, private resume editor. Type on the left, see the finished resume update on the right, pick a template, and export a PDF. Your data is saved in your own browser and never sent anywhere.</p>
+          <ul class="checks feat-list">
+            <li>10 templates</li>
+            <li>Live preview as you type</li>
+            <li>Custom accent colour</li>
+            <li>Auto-save in the browser</li>
+            <li>Import and export your data</li>
+            <li>PDF export with no add-ons</li>
+            <li>"Write my summary" button</li>
+            <li>Works with no account</li>
+          </ul>
+          <div class="chips">
+            <span class="pill">Modern</span><span class="pill">Classic</span><span class="pill">Minimal</span><span class="pill">Executive</span><span class="pill">Creative</span><span class="pill">Professional</span><span class="pill">Elegant</span><span class="pill">Bold</span><span class="pill">Timeline</span><span class="pill">ATS Clean</span>
+          </div>
+        </div>
+        <div class="shot reveal"><div class="shot-bar"><i></i><i></i><i></i></div><img src="img/ai/resume.jpg" alt="Resume Builder with the form on the left and a live resume preview on the right" loading="lazy"></div>
+      </div>
+      <div class="sub">
+        <div class="approach">
+          <div class="card wide reveal">
+            <div class="k">Constraints first</div>
+            <p>I led with <strong>how it should feel to use</strong> (two panels, live preview) and the hard limits: no frameworks, no outside libraries, one file.</p>
+            <p class="why">Limits set early shape everything after. "No frameworks" before anything else meant it was lean from the first draft.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Ask for related things together</div>
+            <p>Templates and auto-save went in <strong>one request</strong>, since both read and write the same data.</p>
+            <p class="why">Two separate prompts tend to produce two pieces that don't share data cleanly.</p>
+          </div>
+          <div class="card reveal">
+            <div class="k">Keep keys out of the browser</div>
+            <p>The summary button can call AI, but <strong>an API key never lives in the page</strong>. Without a server it falls back to drafting a summary from your own experience entries.</p>
+            <p class="why">It works for everyone, and nothing secret ships to visitors. I used a second model to double-check this part.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 04 CLIENT SITE CONCEPTS ══ -->
+  <section class="proj" id="client-sites">
+    <div class="wrap">
+      <div class="proj-head">
+        <div>
+          <div class="proj-num">04 · Websites · Claude</div>
+          <h2>Small-business websites</h2>
+          <p class="muted" style="margin-top:.6rem;max-width:60ch">Concept sites for local businesses. Each is a single fast-loading file that works on phones, built in a session or two. Websites start at $400.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="pricing.html">Website prices</a>
+      </div>
+      <div class="sites">
+        <a class="card site reveal" href="greenpawnandgun.html">
+          <img src="img/ai/greenpawn.jpg" alt="Green Pawn &amp; Gun website concept" loading="lazy">
+          <div class="body"><span class="pill pill-green">Pawn shop · North Salt Lake</span><h3>Green Pawn &amp; Gun</h3><p>Buy, sell, trade and loans, with clear calls to action and hours up front.</p></div>
+        </a>
+        <a class="card site reveal" href="fastbacktest.html">
+          <img src="img/ai/fastback.jpg" alt="Fastback Moto website concept" loading="lazy">
+          <div class="body"><span class="pill pill-accent">Powersports · Woods Cross</span><h3>Fastback Moto</h3><p>A family-owned service shop: services, booking and reviews.</p></div>
+        </a>
+        <a class="card site reveal" href="Lundtesttwo.html">
+          <img src="img/ai/lundquist.jpg" alt="Lundquist Sales website concept" loading="lazy">
+          <div class="body"><span class="pill pill-blue">HVAC supplier · B2B</span><h3>Lundquist Sales</h3><p>Hydronic and steam systems: services, manufacturers and project contact.</p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 05 ODDS & ENDS ══ -->
+  <section class="proj alt" id="odds-and-ends">
+    <div class="wrap">
+      <div class="proj-head">
+        <div>
+          <div class="proj-num">05 · Smaller things</div>
+          <h2>Odds &amp; ends</h2>
+        </div>
+      </div>
+      <div class="small-projects">
+        <div class="card reveal">
+          <img src="img/ai/hsjptu.jpg" alt="HSJPTU joke intake page" loading="lazy">
+          <div>
+            <h3>HSJPTU</h3>
+            <p>A joke "ask a real human to Google it" page. The form actually works: it goes through Formspree and lands in my inbox with a reply address.</p>
+            <a class="link-arrow" href="HSJPTU.html">Ask a question →</a>
+          </div>
+        </div>
+        <div class="card reveal">
+          <img src="img/product/thumb/dsc07966.jpg" alt="Product photo from this site" loading="lazy">
+          <div>
+            <h3>This website</h3>
+            <p>Plain HTML and CSS, no build tools, hosted free on GitHub Pages. Redesigned with AI to put product work up front and keep things light and direct.</p>
+            <a class="link-arrow" href="index.html">Photography →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HOW I WORK ══ -->
+  <section class="section" id="how-i-work">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">How I work with AI</div>
+          <h2>Less prompting, more deciding.</h2>
+          <p>The pattern behind everything above. The AI writes the code; my job is to be clear about what "done" looks like.</p>
+        </div>
+      </div>
+      <ol class="principles">
+        <li><b>Write a brief</b><span>Goals, non-negotiables and decisions already made, in a file the AI reads every session.</span></li>
+        <li><b>Set limits early</b><span>No frameworks, no server, one file, no uploads. Limits up front are cheaper than refactors later.</span></li>
+        <li><b>Describe behaviour, not code</b><span>What someone taps and what happens next. Let the AI work out the markup.</span></li>
+        <li><b>Make it prove it</b><span>Run it, test it on more than one device, show me. "It compiles" isn't done.</span></li>
+        <li><b>Draw the boundaries</b><span>When it touches real accounts, say exactly what it may change, and check before it does.</span></li>
+      </ol>
+      <div style="margin-top:2rem">
+        <div class="eyebrow" style="color:var(--muted)">Tools I use</div>
+        <div class="chips" style="margin-top:.7rem">
+          <span class="pill pill-accent">Claude Code</span><span class="pill pill-accent">Claude</span><span class="pill">ChatGPT</span><span class="pill">Swift</span><span class="pill">Xcode simulators</span><span class="pill">TestFlight</span><span class="pill">HTML / CSS / JavaScript</span><span class="pill">Canvas API</span><span class="pill">GitHub Pages</span><span class="pill">Formspree</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ON THE BENCH ══ -->
+  <section class="section-tight">
+    <div class="wrap">
+      <div class="eyebrow" style="margin-bottom:1rem">On the bench</div>
+      <div class="bench">
+        <div class="card"><span class="pill">Idea</span><h3>Shoot planner</h3><p>Location, time and shoot type in; light, gear and angle ideas out.</p></div>
+        <div class="card"><span class="pill">Idea</span><h3>Client email kit</h3><p>Booking, shoot-brief and delivery emails that sound like me every time.</p></div>
+        <div class="card"><span class="pill">Idea</span><h3>Listing copy helper</h3><p>Consistent product and gallery descriptions across the site.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ CONTACT ══ -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <div class="eyebrow" style="color:#e39a78">Work with me</div>
+          <h2>Need a website or a small tool?</h2>
+          <p>Or photos to go with it. Tell me what you're after and I'll tell you honestly whether I'm the right person for it.</p>
+        </div>
+        <div class="contact-actions">
+          <a href="mailto:curtis.hi95@gmail.com?subject=Website%20or%20app"><span>Email</span><span>curtis.hi95@gmail.com</span></a>
+          <a href="https://www.linkedin.com/in/curtis-venn" target="_blank" rel="noopener"><span>LinkedIn</span><span>curtis-venn</span></a>
+          <a href="pricing.html"><span>Prices</span><span>→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 Curtis Venn · Salt Lake City</span>
     <ul class="footer-links">
-      <li><a href="https://curtisvenn.com/index.html">Home</a></li>
-      <li><a href="https://curtisvenn.com/pricing.html">Pricing</a></li>
-      <li><a href="https://curtisvenn.com/frame.html">Frame</a></li>
-      <li><a href="https://curtisvenn.com/resumebuilder.html">Resume Builder</a></li>
-      <li><a href="https://curtisvenn.com/ai.html">AI Work</a></li>
+      <li><a href="index.html">Photography</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="frame.html">Frame</a></li>
+      <li><a href="resumebuilder.html">Resume Builder</a></li>
+      <li><a href="camera-roll-call/">Camera Roll Call</a></li>
     </ul>
-  </footer>
+  </div>
+</footer>
 
+<script src="assets/site.js"></script>
 </body>
 </html>
