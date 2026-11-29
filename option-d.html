@@ -117,6 +117,14 @@
     .tool-row .tool img { aspect-ratio: 16 / 11; }
     @media (max-width: 900px) { .tools { grid-template-columns: 1fr; } .tool.star { grid-row: auto; } }
     @media (max-width: 520px) { .tool-row { grid-template-columns: 1fr; } .tool.star .checks { grid-template-columns: 1fr; } }
+    /* About */
+    .about { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+    .about-photo { aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: var(--bg-2); }
+    .about-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .about h2 { margin: 0.8rem 0 1.2rem; }
+    .about p { color: var(--ink-2); margin-bottom: 1rem; max-width: 56ch; }
+    .about .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.4rem; }
+    @media (max-width: 800px) { .about { grid-template-columns: 1fr; } .about-photo { max-width: 420px; } }
   </style>
 </head>
 <body>
@@ -130,6 +138,7 @@
       <li><a href="resumebuilder.html">Resume Builder</a></li>
       <li><a href="frame.html">Frame</a></li>
       <li><a href="AI-portfolio.html">Apps &amp; AI</a></li>
+      <li><a href="#about">About</a></li>
       <li><a href="pricing.html">Pricing</a></li>
       <li><a class="btn btn-primary btn-sm" href="#contact">Get a quote</a></li>
     </ul>
@@ -401,6 +410,29 @@
 <figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image550.jpg" data-full="img/portrait/image550.jpg" alt="Black and white portrait of two friends" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
 <figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image300.jpg" data-full="img/portrait/image300.jpg" alt="Two friends twirling on a porch" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
 <figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image463.jpg" data-full="img/portrait/image463.jpg" alt="Laughing portrait in tall grass" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about" style="border-top:1px solid var(--line)">
+    <div class="wrap about">
+      <div class="about-photo reveal">
+        <img src="img/about/curtis.jpg" alt="Curtis Venn" loading="lazy" onerror="this.parentElement.style.display='none'">
+      </div>
+      <div>
+        <div class="eyebrow">About</div>
+        <h2>Hi, I'm Curtis.</h2>
+        <p>I'm a photographer in Salt Lake City. I shoot products, cars and the Utah landscapes on my doorstep, and I like work that has a job to do: a listing that needs to sell, a brand that needs to look as good as what it makes.</p>
+        <p>I'm also the person who builds the thing when the tool I want doesn't exist. That's how Resume Builder, Frame and an iPhone app in beta came about, built with AI and a lot of testing.</p>
+        <p>If you're a business that needs photos, a site, or both, or you just want to talk shop, get in touch.</p>
+        <div class="chips">
+          <span class="pill">Salt Lake City</span><span class="pill">Product &amp; automotive</span><span class="pill">Websites</span><span class="pill">Builds with AI</span>
+        </div>
+        <div class="hero-actions" style="margin-top:1.6rem">
+          <a class="btn btn-dark" href="#contact">Get in touch</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/curtis-venn" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
     </div>
   </section>
 
