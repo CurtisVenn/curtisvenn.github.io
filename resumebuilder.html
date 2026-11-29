@@ -8,24 +8,38 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
     :root {
-      --accent: #0f766e;
-      --sidebar: #111318;
-      --sidebar-2: #1c1f27;
-      --sidebar-3: #252932;
-      --sidebar-border: #2e3240;
-      --text-muted: #9ca3af;
+      --rb-accent: #0f766e;      /* the resume's accent colour (user-chosen) */
+      --accent: #b9532c;         /* site clay, for the app chrome */
+      --accent-dk: #9a4122;
+      --accent-bg: #f6e4da;
+      --bg: #f5f2ed;
+      --bg-2: #ece7df;
+      --ink: #1d1c1a;
+      --ink-2: #3c3934;
+      --muted: #6f6a62;
+      --line: #e0dad0;
+      --line-2: #cfc7ba;
+      --sidebar: #ffffff;
+      --sidebar-2: #f5f2ed;
+      --sidebar-3: #faf8f5;
+      --sidebar-border: #e0dad0;
+      --text-muted: #6f6a62;
+      --nav-h: 64px;
+      --gutter: clamp(16px, 4vw, 40px);
+      --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
     }
 
     /* ---------- Minimal reset (replaces the Tailwind Play CDN, which isn't meant for production) ---------- */
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
-    body { font-family: 'DM Sans', sans-serif; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font); -webkit-font-smoothing: antialiased; background: var(--bg); color: var(--ink); }
+    #resumePreview { font-family: 'DM Sans', sans-serif; color: #111827; } /* templates keep their own look */
     h1, h2, h3, p, ul { margin: 0; }
     button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
     button:focus-visible, .swatch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -40,15 +54,15 @@
       width: 100%;
       background: var(--sidebar-3);
       border: 1px solid var(--sidebar-border);
-      color: #e5e7eb;
+      color: var(--ink);
       padding: 0.5rem 0.75rem;
       border-radius: 8px;
       font-size: 0.85rem;
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
-    .form-input::placeholder { color: #6b7280; }
+    .form-input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-bg); }
+    .form-input::placeholder { color: #a39d94; }
     textarea.form-input { resize: vertical; line-height: 1.5; }
 
     .form-label {
@@ -57,7 +71,7 @@
       font-weight: 600;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: #6b7280;
+      color: var(--muted);
       margin-bottom: 0.35rem;
     }
     .form-group { margin-bottom: 0.9rem; }
@@ -69,13 +83,13 @@
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: #6b7280;
+      color: var(--muted);
       border-radius: 8px;
       transition: all 0.2s;
       text-align: center;
     }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-    .tab-btn:not(.active):hover { color: #e5e7eb; background: var(--sidebar-3); }
+    .tab-btn.active { background: var(--ink); color: #fff; }
+    .tab-btn:not(.active):hover { color: var(--ink); background: var(--bg-2); }
 
     .entry-card {
       background: var(--sidebar-3);
@@ -92,7 +106,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .entry-card-header:hover { background: rgba(255,255,255,0.03); }
+    .entry-card-header:hover { background: rgba(0,0,0,0.025); }
     .entry-card-body { padding: 0.75rem 0.85rem; border-top: 1px solid var(--sidebar-border); }
     .entry-card-body.collapsed { display: none; }
 
@@ -105,14 +119,14 @@
       gap: 0.35rem;
       background: var(--sidebar-3);
       border: 1px solid var(--sidebar-border);
-      color: #d1d5db;
+      color: var(--ink-2);
       padding: 0.3rem 0.6rem;
       border-radius: 9999px;
       font-size: 0.75rem;
       font-weight: 500;
     }
-    .skill-chip button { color: #6b7280; font-size: 0.7rem; line-height: 1; }
-    .skill-chip button:hover { color: #ef4444; }
+    .skill-chip button { color: var(--muted); font-size: 0.7rem; line-height: 1; }
+    .skill-chip button:hover { color: #b42318; }
 
     .btn-primary {
       background: var(--accent);
@@ -120,8 +134,8 @@
       font-weight: 600;
       font-size: 0.82rem;
       padding: 0.65rem 1.2rem;
-      border-radius: 9px;
-      letter-spacing: 0.03em;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
       transition: opacity 0.2s, transform 0.1s;
       display: flex;
       align-items: center;
@@ -129,13 +143,13 @@
       width: 100%;
       justify-content: center;
     }
-    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:hover { background: var(--accent-dk); }
     .btn-primary:active { transform: scale(0.98); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
     .btn-outline {
-      border: 1px solid var(--sidebar-border);
-      color: #9ca3af;
+      border: 1px solid var(--line-2);
+      color: var(--ink-2);
       font-size: 0.78rem;
       font-weight: 500;
       padding: 0.45rem 0.75rem;
@@ -145,17 +159,17 @@
       align-items: center;
       gap: 0.35rem;
     }
-    .btn-outline:hover { border-color: #6b7280; color: #e5e7eb; }
+    .btn-outline:hover { border-color: var(--ink); color: var(--ink); }
     .btn-accent { color: var(--accent); border-color: var(--accent); }
     .btn-accent:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
-    .btn-danger { border-color: #7f1d1d; color: #f87171; }
-    .btn-danger:hover { background: rgba(239,68,68,0.1); border-color: #ef4444; color: #ef4444; }
+    .btn-danger { border-color: #e9b8ad; color: #b42318; }
+    .btn-danger:hover { background: #fdecea; border-color: #b42318; color: #b42318; }
 
     .btn-ai {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      background: var(--ink);
       color: #fff;
       font-size: 0.72rem;
       font-weight: 600;
@@ -165,7 +179,7 @@
       letter-spacing: 0.03em;
       white-space: nowrap;
     }
-    .btn-ai:hover { opacity: 0.88; }
+    .btn-ai:hover { background: var(--accent); }
     .btn-ai:active { transform: scale(0.97); }
     .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
@@ -178,8 +192,8 @@
       text-align: left;
       width: 100%;
     }
-    .tmpl-card:hover { border-color: #6b7280; }
-    .tmpl-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+    .tmpl-card:hover { border-color: var(--line-2); }
+    .tmpl-card.selected { border-color: var(--ink); box-shadow: 0 0 0 3px var(--bg-2); }
     .tmpl-card-thumb {
       height: 60px;
       display: flex;
@@ -188,8 +202,8 @@
       padding: 0.4rem;
     }
     .tmpl-card-thumb .thumb-bar { height: 4px; border-radius: 2px; margin-bottom: 2px; }
-    .tmpl-card-name { display: block; font-size: 0.7rem; font-weight: 600; padding: 0.4rem 0.5rem; color: #d1d5db; border-top: 1px solid var(--sidebar-border); }
-    .tmpl-card-desc { display: block; font-size: 0.62rem; font-weight: 400; color: #6b7280; margin-top: 0.1rem; }
+    .tmpl-card-name { display: block; font-size: 0.7rem; font-weight: 600; padding: 0.4rem 0.5rem; color: var(--ink); border-top: 1px solid var(--sidebar-border); background: #fff; }
+    .tmpl-card-desc { display: block; font-size: 0.62rem; font-weight: 400; color: var(--muted); margin-top: 0.1rem; }
 
     .swatch {
       width: 24px; height: 24px;
@@ -202,29 +216,29 @@
       cursor: pointer;
     }
     .swatch:hover { transform: scale(1.15); }
-    .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--rb-accent); }
     .swatch-custom { background: conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444); overflow: hidden; }
     .swatch-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
 
     .progress-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sidebar-border); }
-    .progress-dot.filled { background: var(--accent); }
+    .progress-dot.filled { background: var(--rb-accent); }
 
     /* ---------- App layout ---------- */
-    .app-grid { display: grid; grid-template-columns: 340px 1fr; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; height: calc(100vh - 53px); overflow: hidden; }
+    .app-grid { display: grid; grid-template-columns: 340px 1fr; grid-template-rows: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; height: calc(100vh - var(--nav-h)); height: calc(100dvh - var(--nav-h)); overflow: hidden; }
     .app-sidebar { background: var(--sidebar); border-right: 1px solid var(--sidebar-border); display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
-    .app-preview { display: flex; flex-direction: column; background: #161820; overflow: hidden; min-width: 0; min-height: 0; }
+    .app-preview { display: flex; flex-direction: column; background: var(--bg-2); overflow: hidden; min-width: 0; min-height: 0; }
 
     #previewScroll {
       overflow-y: auto;
       flex: 1;
-      background: #e2e4e9;
-      background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0);
+      background: var(--bg-2);
+      background-image: radial-gradient(circle at 1px 1px, rgba(60,45,30,0.08) 1px, transparent 0);
       background-size: 24px 24px;
       padding: 1.5rem;
     }
     #previewScroll::-webkit-scrollbar { width: 6px; }
     #previewScroll::-webkit-scrollbar-track { background: transparent; }
-    #previewScroll::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 3px; }
+    #previewScroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
 
     /* The page is always rendered at true US Letter width (8.5in = 816px) and scaled to fit,
        so the preview, the PDF and the printout all wrap text identically. */
@@ -236,7 +250,7 @@
       min-height: 1056px;
       background: white;
       transform-origin: top left;
-      box-shadow: 0 12px 48px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 18px 50px -12px rgba(60,40,20,0.28), 0 2px 8px rgba(60,40,20,0.08);
       border-radius: 4px;
       transition: opacity 0.2s ease;
       overflow: hidden;
@@ -254,21 +268,21 @@
       position: absolute; right: 0; top: -1.15rem;
       font: 600 0.6rem 'DM Mono', monospace;
       color: #b91c1c;
-      background: #e2e4e9;
+      background: var(--bg-2);
       padding: 0.05rem 0.35rem;
       border-radius: 3px;
     }
 
     #pageCount {
       font-size: 0.66rem; font-weight: 600;
-      color: #9ca3af;
-      background: var(--sidebar-3);
+      color: var(--muted);
+      background: var(--bg);
       border: 1px solid var(--sidebar-border);
       padding: 0.1rem 0.45rem;
       border-radius: 9999px;
       font-family: 'DM Mono', monospace;
     }
-    #pageCount.warn { color: #f59e0b; border-color: #78350f; }
+    #pageCount.warn { color: #b45309; border-color: #f2c98a; background: #fdf3e3; }
 
     .empty-state {
       display: flex;
@@ -293,23 +307,23 @@
     .empty-state p { font-size: 0.85rem; color: #9ca3af; line-height: 1.5; max-width: 300px; }
 
     .reorder-btn {
-      color: #6b7280;
+      color: var(--muted);
       font-size: 0.65rem;
       padding: 0.15rem 0.3rem;
       border-radius: 3px;
       transition: color 0.15s, background 0.15s;
       line-height: 1;
     }
-    .reorder-btn:hover { color: #e5e7eb; background: rgba(255,255,255,0.08); }
+    .reorder-btn:hover { color: var(--ink); background: rgba(0,0,0,0.05); }
     .reorder-btn:disabled { opacity: 0.2; cursor: not-allowed; }
 
-    .char-count { font-size: 0.68rem; color: #6b7280; text-align: right; margin-top: 0.25rem; }
-    .char-count.warn { color: #f59e0b; }
-    .char-count.over { color: #f87171; }
+    .char-count { font-size: 0.68rem; color: var(--muted); text-align: right; margin-top: 0.25rem; }
+    .char-count.warn { color: #b45309; }
+    .char-count.over { color: #b42318; }
 
     #saveIndicator {
       font-size: 0.68rem;
-      color: #6b7280;
+      color: var(--muted);
       display: flex;
       align-items: center;
       gap: 0.3rem;
@@ -326,8 +340,8 @@
       bottom: calc(100% + 6px);
       left: 50%;
       transform: translateX(-50%) translateY(4px);
-      background: #1c1f27;
-      color: #e5e7eb;
+      background: var(--ink);
+      color: #fff;
       font-size: 0.7rem;
       padding: 0.35rem 0.6rem;
       border-radius: 5px;
@@ -336,7 +350,6 @@
       pointer-events: none;
       transition: opacity 0.15s, transform 0.15s;
       z-index: 50;
-      border: 1px solid #2e3240;
     }
 
     .section-label {
@@ -344,17 +357,17 @@
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #4b5563;
+      color: var(--muted);
       display: flex;
       align-items: center;
       gap: 0.5rem;
       margin-bottom: 0.75rem;
     }
-    .section-label::after { content: ''; flex: 1; height: 1px; background: #2e3240; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
     .badge-new {
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
-      color: #fff;
+      background: var(--accent-bg);
+      color: var(--accent-dk);
       font-size: 0.55rem;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -367,20 +380,20 @@
 
     .footer-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
     .footer-row .btn-outline { justify-content: center; padding: 0.4rem 0.2rem; font-size: 0.7rem; }
-    .footer-hint { font-size: 0.64rem; color: #6b7280; line-height: 1.4; text-align: center; }
+    .footer-hint { font-size: 0.64rem; color: var(--muted); line-height: 1.4; text-align: center; }
 
     #toast {
       position: fixed; left: 50%; bottom: 1.25rem;
       transform: translateX(-50%) translateY(12px);
-      background: #1c1f27; color: #e5e7eb;
-      border: 1px solid #2e3240;
+      background: var(--ink); color: #fff;
+      border: 0;
       font-size: 0.78rem;
       padding: 0.55rem 0.9rem;
       border-radius: 8px;
       opacity: 0; pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
       z-index: 100;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -393,6 +406,36 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin 0.8s linear infinite; display: inline-block; }
 
+    /* ---------- Site nav (matches assets/site.css) ---------- */
+    .nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: rgba(245,242,237,0.92); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
+    .nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); height: 100%; display: flex; align-items: center; gap: 2rem; }
+    .logo { font-family: var(--display); font-weight: 700; font-size: 1.2rem; text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.6rem; margin: 0 0 0 auto; padding: 0; list-style: none; align-items: center; }
+    .nav-links a { text-decoration: none; font-size: 0.92rem; color: var(--ink-2); font-weight: 500; transition: color .15s; }
+    .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--accent); }
+    .nav-ig { display: inline-flex; align-items: center; gap: 0.4rem; flex: 0 0 auto; text-decoration: none; font-size: 0.85rem; font-weight: 600; color: var(--ink); padding: 0.4rem 0.75rem 0.4rem 0.5rem; border-radius: 999px; border: 1.5px solid var(--line-2); transition: border-color .15s, color .15s; }
+    .nav-ig:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-ig svg { width: 20px; height: 20px; }
+    .nav-toggle { display: none; background: none; border: 1px solid var(--line-2); border-radius: 8px; width: 42px; height: 38px; cursor: pointer; font-size: 1.1rem; color: var(--ink); }
+    @media (max-width: 1000px) {
+      .nav-toggle { display: grid; place-items: center; margin-left: 0.5rem; }
+      .nav-ig { margin-left: auto; padding: 0; width: 42px; height: 38px; justify-content: center; border-radius: 8px; }
+      .nav-ig span { display: none; }
+      .nav-links { position: absolute; top: var(--nav-h); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); padding: 0.5rem var(--gutter) 1rem; display: none; }
+      .nav-links.open { display: flex; }
+      .nav-links a { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+    }
+
+    .fit-btn {
+      font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 999px;
+      border: 1px solid var(--line-2); color: var(--ink-2); background: #fff; transition: all .15s; white-space: nowrap;
+    }
+    .fit-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .fit-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .fit-btn.nudge { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+    .kbd { font-family: 'DM Mono', monospace; font-size: 0.6rem; padding: 0.05rem 0.3rem; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; background: #fff; color: var(--ink-2); }
+
     .rb-avoid { break-inside: avoid; page-break-inside: avoid; }
 
     @media (max-width: 900px) {
@@ -401,13 +444,12 @@
       .sidebar-scroll { overflow: visible; }
       .app-preview { overflow: visible; }
       #previewScroll { overflow: visible; padding: 1rem; }
-      .site-nav { gap: 1rem !important; }
     }
 
     @media print {
       @page { size: letter; margin: 0; }
       html, body { background: #fff !important; min-height: 0 !important; display: block !important; }
-      .site-header, .app-sidebar, .preview-toolbar, .preview-footnote, .page-break, #toast { display: none !important; }
+      .site-header, .nav, .lb, .app-sidebar, .preview-toolbar, .preview-footnote, .page-break, #toast { display: none !important; }
       .app-grid, .app-preview { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
       #previewScroll { background: none !important; padding: 0 !important; overflow: visible !important; }
       #pageFrame { width: auto !important; height: auto !important; margin: 0 !important; }
@@ -425,16 +467,22 @@
   </style>
 </head>
 
-<body style="background: #0d0f14; min-height: 100vh; display: flex; flex-direction: column;">
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
 
-  <!-- NAV -->
-  <header class="site-header" style="background: #111318; border-bottom: 1px solid #1c1f27; position: sticky; top: 0; z-index: 50;">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between;">
-      <a href="index.html" style="font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #f9fafb; text-decoration: none; font-weight: 600;">Curtis Venn</a>
-      <nav class="site-nav" style="display: flex; gap: 1.5rem; align-items: center;">
-        <a href="index.html" style="color: #9ca3af; font-size: 0.82rem; text-decoration: none; font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#e5e7eb'" onmouseout="this.style.color='#9ca3af'">Home</a>
-        <a href="resumebuilder.html" aria-current="page" style="color: var(--accent); font-size: 0.82rem; font-weight: 600; text-decoration: none;">Resume Builder</a>
-      </nav>
+  <!-- NAV (same as the rest of the site) -->
+  <header class="nav site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">Curtis Venn<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html#routes">Photography</a></li>
+        <li><a href="resumebuilder.html" aria-current="page">Resume Builder</a></li>
+        <li><a href="frame.html">Frame</a></li>
+        <li><a href="AI-portfolio.html">Apps &amp; AI</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="pricing.html">Pricing</a></li>
+      </ul>
+      <a class="nav-ig" href="https://www.instagram.com/curtis_venn/" target="_blank" rel="noopener" aria-label="Instagram @curtis_venn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>@curtis_venn</span></a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
   </header>
 
@@ -446,13 +494,13 @@
 
       <div style="padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--sidebar-border);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-          <h1 style="font-family: 'Playfair Display', serif; color: #f9fafb; font-size: 1.1rem; font-weight: 700;">Resume Builder</h1>
+          <h1 style="font-family: var(--display); color: var(--ink); font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em;">Resume Builder</h1>
           <div id="saveIndicator" aria-live="polite">
             <div class="save-dot"></div>
             <span>Saved</span>
           </div>
         </div>
-        <p style="font-size: 0.73rem; color: #6b7280; line-height: 1.4; margin-bottom: 0.75rem;">Edits update live and save automatically in this browser — nothing is uploaded.</p>
+        <p style="font-size: 0.73rem; color: var(--muted); line-height: 1.4; margin-bottom: 0.75rem;">Edits update live and save automatically in this browser — nothing is uploaded.</p>
 
         <div role="tablist" style="display: flex; gap: 0.35rem; background: var(--sidebar-2); padding: 0.3rem; border-radius: 10px;">
           <button type="button" role="tab" class="tab-btn active" data-tab="info" aria-selected="true">Info</button>
@@ -509,7 +557,7 @@
             <div class="char-count" id="summaryCount">0 / 300</div>
           </div>
 
-          <div id="aiStatus" aria-live="polite" style="font-size:0.72rem;color:#9ca3af;margin-top:-0.4rem;margin-bottom:0.75rem;min-height:1rem;line-height:1.4;"></div>
+          <div id="aiStatus" aria-live="polite" style="font-size:0.72rem;color:var(--muted);margin-top:-0.4rem;margin-bottom:0.75rem;min-height:1rem;line-height:1.4;"></div>
         </div>
 
         <!-- TAB: EXPERIENCE -->
@@ -522,6 +570,12 @@
           <div id="workContainer"></div>
 
           <div style="display: flex; align-items: center; justify-content: space-between; margin: 1.25rem 0 0.75rem;">
+            <div class="section-label" style="margin-bottom: 0; flex: 1;">Projects</div>
+            <button type="button" class="btn-outline btn-accent" style="margin-left: 0.75rem;" onclick="addProj()">+ Add</button>
+          </div>
+          <div id="projContainer"></div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; margin: 1.25rem 0 0.75rem;">
             <div class="section-label" style="margin-bottom: 0; flex: 1;">Education</div>
             <button type="button" class="btn-outline btn-accent" style="margin-left: 0.75rem;" onclick="addEdu()">+ Add</button>
           </div>
@@ -531,9 +585,9 @@
             <div class="section-label">Skills</div>
             <div style="display: flex; gap: 0.5rem; margin-bottom: 0.4rem;">
               <input id="skillInput" class="form-input" style="flex: 1;" placeholder="Type a skill and press Enter" aria-label="New skill">
-              <button type="button" class="btn-outline" style="white-space: nowrap; color: #22c55e; border-color: #22c55e;" onclick="addSkill()">Add</button>
+              <button type="button" class="btn-outline" style="white-space: nowrap;" onclick="addSkill()">Add</button>
             </div>
-            <div style="font-size:0.66rem;color:#6b7280;margin-bottom:0.65rem;">Tip: paste a comma-separated list to add several at once.</div>
+            <div style="font-size:0.66rem;color:var(--muted);margin-bottom:0.65rem;">Tip: paste a comma-separated list to add several at once.</div>
             <div id="skillList" style="display: flex; flex-wrap: wrap; gap: 0.4rem;"></div>
           </div>
         </div>
@@ -561,7 +615,7 @@
               <div class="tooltip-box">Custom</div>
             </div>
           </div>
-          <p style="font-size:0.68rem;color:#6b7280;line-height:1.45;margin-bottom:1.25rem;">ATS Clean is intentionally monochrome — it's built to be read by applicant-tracking software first.</p>
+          <p style="font-size:0.68rem;color:var(--muted);line-height:1.45;margin-bottom:1.25rem;">ATS Clean is intentionally monochrome — it's built to be read by applicant-tracking software first.</p>
         </div>
 
       </div>
@@ -584,20 +638,22 @@
         </div>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
         <p class="footer-hint">Download PDF is a pixel-perfect image. Print → "Save as PDF" keeps text selectable, which is what applicant-tracking systems read.</p>
+        <p class="footer-hint" id="shortcutHint"></p>
       </div>
     </aside>
 
     <!-- ===================== PREVIEW ===================== -->
     <div class="app-preview">
 
-      <div class="preview-toolbar" style="background: #111318; border-bottom: 1px solid var(--sidebar-border); padding: 0.6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div class="preview-toolbar" style="background: #fff; border-bottom: 1px solid var(--sidebar-border); padding: 0.6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #6b7280;">Live Preview</span>
+          <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);">Live Preview</span>
           <div id="previewDots" style="display: flex; gap: 4px; align-items: center;"></div>
         </div>
         <div style="display:flex;align-items:center;gap:0.6rem;font-size: 0.7rem;">
+          <button type="button" id="fitBtn" class="fit-btn" aria-pressed="false" title="Shrink spacing and text just enough to fit one page">Fit to 1 page</button>
           <span id="pageCount" title="US Letter pages">1 page</span>
-          <span id="currentTemplateName" style="color: #9ca3af;">Modern</span>
+          <span id="currentTemplateName" style="color: var(--ink-2); font-weight: 600;">Modern</span>
         </div>
       </div>
 
@@ -605,7 +661,7 @@
         <div id="pageFrame">
           <div id="resumePreview"></div>
         </div>
-        <p class="preview-footnote" style="text-align: center; font-size: 0.68rem; color: #9ca3af; margin-top: 0.75rem; font-family: 'DM Mono', monospace;">curtisvenn.com • resume builder</p>
+        <p class="preview-footnote" style="text-align: center; font-size: 0.68rem; color: var(--muted); margin-top: 0.75rem; font-family: 'DM Mono', monospace;">curtisvenn.com • resume builder</p>
       </div>
     </div>
 
@@ -632,6 +688,7 @@ const PAGE_W = 816;           // 8.5in at 96dpi
 const PAGE_H = 1056;          // 11in at 96dpi
 const FILL = 'min-height:1054px;display:flex;flex-direction:column;'; // fills one Letter page without spilling a blank 2nd
 const DEFAULT_ACCENT = '#0f766e';
+const FIT_MIN = 0.72;         // never shrink below 72% — past that it's time to trim content
 
 /* =====================================================
    HELPERS
@@ -644,6 +701,13 @@ const s = escapeHtml;
 const str = v => (typeof v === 'string' ? v : (v == null ? '' : String(v)));
 const det = job => (job.details || []).filter(d => str(d).trim());
 const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+
+/* Scale rem values inside style="" attributes only (user text is escaped, so it can't be touched). */
+function scaleRem(html, z) {
+  if (z >= 1) return html;
+  return html.replace(/style="([^"]*)"/g, (m, st) =>
+    'style="' + st.replace(/(\d*\.?\d+)rem/g, (_, n) => +(parseFloat(n) * z).toFixed(3) + 'rem') + '"');
+}
 
 function hexRgb(h) { h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.slice(i, i+2), 16)); }
 function mix(hex, to, t) {
@@ -674,11 +738,15 @@ function toast(msg) {
    ===================================================== */
 let jobs = [];
 let edus = [];
+let projects = [];
 let skills = [];
 let currentTemplate = 'modern';
 let accentColor = DEFAULT_ACCENT;
 let collapsedJobs = new Set();
 let collapsedEdus = new Set();
+let collapsedProjs = new Set();
+let fitOne = true;       // "Fit to 1 page" toggle (on by default)
+let fitScale = 1;        // how much it had to shrink
 let saveTimer = null;
 
 const FIELDS = {
@@ -705,7 +773,7 @@ const TEMPLATES = [
 function collectData() {
   const d = {};
   for (const [id, key] of Object.entries(FIELDS)) d[key] = $('#' + id).value;
-  return { ...d, jobs, edus, skills, template: currentTemplate, accent: accentColor };
+  return { ...d, jobs, edus, projects, skills, template: currentTemplate, accent: accentColor, fit: fitOne };
 }
 
 function saveToStorage() {
@@ -724,15 +792,29 @@ const normJob = j => ({
   details: Array.isArray(j?.details) ? j.details.map(str) : [''],
 });
 const normEdu = e => ({ school: str(e?.school), degree: str(e?.degree), years: str(e?.years) });
+const normProj = p => ({ name: str(p?.name), link: str(p?.link), desc: str(p?.desc) });
+
+/* Your projects. Used when a saved resume predates the Projects section, so they show up without retyping. */
+const DEFAULT_PROJECTS = [
+  { name: 'Camera Roll Call', link: 'curtisvenn.com/camera-roll-call',
+    desc: 'iPhone party game where friends guess whose camera roll a photo came from. Phone-to-phone for up to 16 players with no servers or accounts. Built in Swift with Claude Code; in TestFlight beta.' },
+  { name: 'curtisvenn.com', link: 'curtisvenn.com',
+    desc: 'Photography portfolio and business site, hand-built in HTML, CSS and JavaScript with AI. Home to my free tools and small-business website concepts.' },
+  { name: 'Resume Builder', link: 'curtisvenn.com/resumebuilder.html',
+    desc: 'Private in-browser resume editor with 10 templates, live preview, fit-to-one-page and PDF export. It made this resume.' },
+];
 
 function applyData(d) {
   for (const [id, key] of Object.entries(FIELDS)) $('#' + id).value = str(d[key]);
   jobs   = Array.isArray(d.jobs)   ? d.jobs.map(normJob) : [];
   edus   = Array.isArray(d.edus)   ? d.edus.map(normEdu) : [];
+  projects = Array.isArray(d.projects) ? d.projects.map(normProj) : DEFAULT_PROJECTS.map(normProj);
   skills = Array.isArray(d.skills) ? d.skills.map(str).filter(x => x.trim()) : [];
   currentTemplate = TEMPLATES.some(t => t.id === d.template) ? d.template : 'modern';
   applyAccent(isHex(d.accent) ? d.accent : DEFAULT_ACCENT);
-  collapsedJobs.clear(); collapsedEdus.clear();
+  fitOne = d.fit === undefined ? true : !!d.fit;   // on by default; your choice is remembered
+  collapsedJobs.clear(); collapsedEdus.clear(); collapsedProjs.clear();
+  updateFitBtn();
 }
 
 function loadFromStorage() {
@@ -772,6 +854,15 @@ function importJSON(file) {
   reader.readAsText(file);
 }
 
+/* Contact details are assembled at runtime so they aren't sitting in the page source for scrapers. */
+const CONTACT = (() => {
+  const dec = a => a.map(c => String.fromCharCode(c - 3)).join('');
+  return {
+    email: () => dec([102,120,117,119,108,118,49,107,108,60,56]) + '@' + dec([106,112,100,108,111,49,102,114,112]),
+    phone: () => dec([59,51,52]) + '-' + dec([59,52,56]) + '-' + dec([58,56,60,53]),
+  };
+})();
+
 /* =====================================================
    SAMPLE DATA  ← Curtis Venn's real resume
    ===================================================== */
@@ -780,8 +871,8 @@ function loadSampleData(askFirst = false) {
   applyData({
     name: 'Curtis Venn',
     title: 'Creator | Leader | Fintech Forward | Consultant',
-    email: 'curtis.hi95@gmail.com',
-    phone: '801-815-7592',
+    email: CONTACT.email(),
+    phone: CONTACT.phone(),
     location: 'Bountiful, UT',
     website: 'curtisvenn.com',
     summary: 'Collaborative leader and creator. Helping to simplify work life and seeing the bigger picture. Documented strengths in building and maintaining relationships with diverse stakeholders in dynamic, fast-paced settings.',
@@ -821,6 +912,7 @@ function loadSampleData(askFirst = false) {
       { school: 'Weber State University', degree: 'General Studies', years: '' },
       { school: 'Udemy', degree: 'Agile Scrum / Scrum Master', years: 'Current' },
     ],
+    projects: DEFAULT_PROJECTS,
     skills: [
       'Client Relations', 'Onboarding', 'Data Entry', 'HTML', 'Research',
       'Document Proofreading', 'CPR / First Aid', 'CRM Software', 'AI Prompting',
@@ -829,6 +921,7 @@ function loadSampleData(askFirst = false) {
     ],
     template: currentTemplate,
     accent: accentColor,
+    fit: fitOne,
   });
   saveToStorage();
   renderAll();
@@ -840,7 +933,7 @@ function loadSampleData(askFirst = false) {
 function applyAccent(color) {
   if (!isHex(color)) color = DEFAULT_ACCENT;
   accentColor = color.toLowerCase();
-  document.documentElement.style.setProperty('--accent', accentColor);
+  document.documentElement.style.setProperty('--rb-accent', accentColor);
   let matched = false;
   $$('.swatch[data-color]').forEach(sw => {
     const m = sw.dataset.color.toLowerCase() === accentColor;
@@ -892,7 +985,7 @@ function localDraft() {
 async function generateSummary() {
   const f = getFields();
   if (!f.name.trim() && !f.title.trim() && !jobs.some(j => j.job.trim() || j.company.trim())) {
-    setAiStatus('⚠ Add your name, title, or a job first.', '#f59e0b');
+    setAiStatus('⚠ Add your name, title, or a job first.', '#b45309');
     return;
   }
   const current = f.summary.trim();
@@ -934,7 +1027,7 @@ async function generateSummary() {
   setAiStatus(usedAI
     ? '✓ Summary generated — tweak it so it sounds like you.'
     : '✓ Draft written from your experience. Edit it to make it yours, or click again for another variation.',
-    '#22c55e');
+    '#15803d');
   setTimeout(() => setAiStatus('', ''), 6000);
 
   btn.disabled = false;
@@ -987,7 +1080,7 @@ function renderForm() {
       <div class="entry-card-header" id="jobHead-${i}" onclick="toggleJob(${i})">
         <div style="display:flex;align-items:center;gap:0.5rem;overflow:hidden;flex:1;min-width:0;">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.5" style="flex-shrink:0"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
-          <span class="t" style="font-size:0.78rem;font-weight:600;color:#d1d5db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s(job.job) || 'Untitled Job'}</span>
+          <span class="t" style="font-size:0.78rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s(job.job) || 'Untitled Job'}</span>
           <span class="c" style="font-size:0.7rem;color:#6b7280;flex-shrink:0;">${s(job.company)}</span>
         </div>
         <div style="display:flex;gap:0.25rem;align-items:center;flex-shrink:0;" onclick="event.stopPropagation()">
@@ -1038,7 +1131,7 @@ function renderForm() {
       <div class="entry-card-header" id="eduHead-${i}" onclick="toggleEdu(${i})">
         <div style="display:flex;align-items:center;gap:0.5rem;overflow:hidden;flex:1;min-width:0;">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.5" style="flex-shrink:0"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          <span class="t" style="font-size:0.78rem;font-weight:600;color:#d1d5db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s(ed.school) || 'School Name'}</span>
+          <span class="t" style="font-size:0.78rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s(ed.school) || 'School Name'}</span>
         </div>
         <div style="display:flex;gap:0.25rem;align-items:center;flex-shrink:0;" onclick="event.stopPropagation()">
           <button type="button" class="reorder-btn" onclick="moveEdu(${i}, -1)" title="Move up" ${i===0?'disabled':''}>▲</button>
@@ -1067,6 +1160,43 @@ function renderForm() {
     ec.appendChild(div);
   });
 
+  const pc = $('#projContainer');
+  pc.innerHTML = projects.length ? '' : `<div style="text-align:center;padding:0.75rem 0.5rem;color:var(--muted);font-size:0.78rem;">No projects yet.</div>`;
+  projects.forEach((pr, i) => {
+    const collapsed = collapsedProjs.has(i);
+    const div = document.createElement('div');
+    div.className = 'entry-card';
+    div.innerHTML = `
+      <div class="entry-card-header" id="projHead-${i}" onclick="toggleProj(${i})">
+        <div style="display:flex;align-items:center;gap:0.5rem;overflow:hidden;flex:1;min-width:0;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.5" style="flex-shrink:0"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+          <span class="t" style="font-size:0.78rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s(pr.name) || 'Untitled Project'}</span>
+        </div>
+        <div style="display:flex;gap:0.25rem;align-items:center;flex-shrink:0;" onclick="event.stopPropagation()">
+          <button type="button" class="reorder-btn" onclick="moveProj(${i}, -1)" title="Move up" ${i===0?'disabled':''}>▲</button>
+          <button type="button" class="reorder-btn" onclick="moveProj(${i}, 1)" title="Move down" ${i===projects.length-1?'disabled':''}>▼</button>
+          <button type="button" onclick="removeProj(${i})" class="btn-outline btn-danger" style="padding:0.2rem 0.4rem;font-size:0.68rem;" title="Remove">✕</button>
+          <span class="chevron ${collapsed ? '' : 'open'}" style="color:#6b7280;font-size:0.75rem;pointer-events:none;">▾</span>
+        </div>
+      </div>
+      <div class="entry-card-body ${collapsed ? 'collapsed' : ''}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+          <div>
+            <label class="form-label">Project</label>
+            <input oninput="updateProj(${i},'name',this.value)" value="${s(pr.name)}" placeholder="Project name" class="form-input" data-proj-name="${i}">
+          </div>
+          <div>
+            <label class="form-label">Link (optional)</label>
+            <input oninput="updateProj(${i},'link',this.value)" value="${s(pr.link)}" placeholder="yoursite.com/project" class="form-input">
+          </div>
+        </div>
+        <label class="form-label">What it is / what you did</label>
+        <textarea oninput="updateProj(${i},'desc',this.value)" rows="3" class="form-input" placeholder="One or two lines: what it does and your part in it.">${s(pr.desc)}</textarea>
+      </div>
+    `;
+    pc.appendChild(div);
+  });
+
   $('#skillList').innerHTML = skills.map((sk, i) =>
     `<div class="skill-chip"><span>${s(sk)}</span><button type="button" onclick="removeSkill(${i})" title="Remove ${s(sk)}" aria-label="Remove ${s(sk)}">✕</button></div>`
   ).join('');
@@ -1085,6 +1215,7 @@ function swapSet(set, a, b) {
 const focusSoon = sel => requestAnimationFrame(() => { const el = $(sel); if (el) el.focus(); });
 
 function toggleJob(i) { collapsedJobs.has(i) ? collapsedJobs.delete(i) : collapsedJobs.add(i); renderForm(); }
+function toggleProj(i) { collapsedProjs.has(i) ? collapsedProjs.delete(i) : collapsedProjs.add(i); renderForm(); }
 function toggleEdu(i) { collapsedEdus.has(i) ? collapsedEdus.delete(i) : collapsedEdus.add(i); renderForm(); }
 
 function updateJob(i, field, value) {
@@ -1142,12 +1273,39 @@ function updateEdu(i, field, value) {
   if (field === 'school') { const h = $(`#eduHead-${i}`); if (h) $('.t', h).textContent = value || 'School Name'; }
   renderPreview(); debounceSave();
 }
-function removeEdu(i) { edus.splice(i, 1); collapsedEdus = shiftSet(collapsedEdus, i); renderForm(); renderPreview(); debounceSave(); }
+function removeEdu(i) {
+  const ed = edus[i];
+  if ((ed.school || ed.degree || ed.years) && !confirm(`Remove "${ed.school || ed.degree || 'this entry'}"?`)) return;
+  edus.splice(i, 1); collapsedEdus = shiftSet(collapsedEdus, i); renderForm(); renderPreview(); debounceSave(); }
 function moveEdu(i, dir) {
   const j = i + dir;
   if (j < 0 || j >= edus.length) return;
   [edus[i], edus[j]] = [edus[j], edus[i]];
   swapSet(collapsedEdus, i, j);
+  renderForm(); renderPreview(); debounceSave();
+}
+
+function addProj() {
+  projects.push({ name: '', link: '', desc: '' });
+  renderForm(); renderPreview(); debounceSave();
+  focusSoon(`[data-proj-name="${projects.length - 1}"]`);
+}
+function updateProj(i, field, value) {
+  projects[i][field] = value;
+  if (field === 'name') { const h = $(`#projHead-${i}`); if (h) $('.t', h).textContent = value || 'Untitled Project'; }
+  renderPreview(); debounceSave();
+}
+function removeProj(i) {
+  const pr = projects[i];
+  if ((pr.name || pr.desc) && !confirm(`Remove "${pr.name || 'this project'}"?`)) return;
+  projects.splice(i, 1); collapsedProjs = shiftSet(collapsedProjs, i);
+  renderForm(); renderPreview(); debounceSave();
+}
+function moveProj(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= projects.length) return;
+  [projects[i], projects[j]] = [projects[j], projects[i]];
+  swapSet(collapsedProjs, i, j);
   renderForm(); renderPreview(); debounceSave();
 }
 
@@ -1167,8 +1325,8 @@ function removeSkill(i) { skills.splice(i, 1); renderForm(); renderPreview(); de
 function clearAll() {
   if (!confirm('Clear everything and start fresh? (Tip: Export first if you want a backup.)')) return;
   Object.keys(FIELDS).forEach(id => { $('#' + id).value = ''; });
-  jobs = []; edus = []; skills = [];
-  collapsedJobs.clear(); collapsedEdus.clear();
+  jobs = []; edus = []; projects = []; skills = [];
+  collapsedJobs.clear(); collapsedEdus.clear(); collapsedProjs.clear();
   lastDraft = '';
   renderAll(); saveToStorage();
 }
@@ -1200,7 +1358,7 @@ function getFields() {
 }
 
 function hasContent(f) {
-  return !!(f.name.trim() || f.title.trim() || f.summary.trim() || jobs.length || edus.length || skills.length);
+  return !!(f.name.trim() || f.title.trim() || f.summary.trim() || jobs.length || edus.length || projects.length || skills.length);
 }
 
 /* =====================================================
@@ -1217,6 +1375,28 @@ function renderPreview(fade = false) {
     return d.length ? `<ul style="${ulStyle}">${d.map(x => `<li style="${liStyle}">${marker}${s(x)}</li>`).join('')}</ul>` : '';
   };
   const content = hasContent(f);
+  // Projects: one renderer, styled per template below
+  const projs = projects.filter(p => p.name.trim() || p.desc.trim());
+  const linkHref = l => /^https?:\/\//i.test(l) ? l : 'https://' + l.replace(/^\/+/, '');
+  const linkText = l => l.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const projSection = (label, o = {}, wrap = '', after = '') => {
+    if (!projs.length) return '';
+    const st = {
+      item: 'margin-bottom:0.75rem;',
+      name: 'font-size:0.86rem;font-weight:700;color:#111827;',
+      link: `font-size:0.72rem;color:${ac};white-space:nowrap;`,
+      desc: 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-top:0.15rem;',
+      ...o,
+    };
+    return `<div style="${wrap}">${label}${projs.map(p => `
+      <div class="rb-avoid" style="${st.item}">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;">
+          <span style="${st.name}">${s(p.name)}</span>
+          ${p.link.trim() ? `<a href="${s(linkHref(p.link.trim()))}" style="${st.link}text-decoration:none;">${s(linkText(p.link))}</a>` : ''}
+        </div>
+        ${p.desc.trim() ? `<div style="${st.desc}">${s(p.desc)}</div>` : ''}
+      </div>`).join('')}${after}</div>`;
+  };
   let html = '';
 
   if (!content) {
@@ -1262,6 +1442,7 @@ function renderPreview(fade = false) {
                     ${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-bottom:0.15rem;')}
                   </div>`).join('')}
               </div>` : ''}
+            ${projSection(`<div style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${ac};margin-bottom:0.85rem;padding-bottom:0.35rem;border-bottom:1.5px solid ${ac}44;">Projects</div>`, {}, 'margin-bottom:1.75rem;')}
             ${edus.length ? `
               <div>
                 <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${ac};margin-bottom:0.85rem;padding-bottom:0.35rem;border-bottom:1.5px solid ${ac}44;">Education</div>
@@ -1286,6 +1467,7 @@ function renderPreview(fade = false) {
         </div>
         ${f.summary ? `<div style="margin-bottom:1.25rem;">${h3('Summary')}<p style="font-size:0.82rem;color:#4b5563;line-height:1.65;margin:0;">${s(f.summary)}</p></div>` : ''}
         ${jobs.length ? `<div style="margin-bottom:1.25rem;">${h3('Work Experience')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1rem;"><div style="display:flex;justify-content:space-between;gap:0.75rem;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.75rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</div></div><div style="font-size:0.8rem;color:${ac};font-weight:600;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-bottom:0.12rem;')}</div>`).join('')}</div>` : ''}
+        ${projSection(h3('Projects'), {}, 'margin-bottom:1.25rem;')}
         ${edus.length ? `<div style="margin-bottom:1.25rem;">${h3('Education')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.6rem;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.78rem;color:#6b7280;">${s(ed.degree)}${ed.years ? ' · ' + s(ed.years) : ''}</div></div>`).join('')}</div>` : ''}
         ${skills.length ? `<div>${h3('Skills')}<p style="font-size:0.8rem;color:#4b5563;line-height:1.7;margin:0;">${skills.map(s).join(' &nbsp;·&nbsp; ')}</p></div>` : ''}
       </div>`;
@@ -1301,6 +1483,7 @@ function renderPreview(fade = false) {
         ${hr}
         ${f.summary ? `<p style="font-size:0.82rem;color:#374151;line-height:1.65;margin:0 0 1.25rem;">${s(f.summary)}</p>${hr}` : ''}
         ${jobs.length ? `<div>${lbl('Experience')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:0.9rem;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;"><span style="font-size:0.88rem;font-weight:700;color:#111827;">${s(job.job)}</span><span style="font-size:0.72rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</span></div><div style="font-size:0.78rem;color:#6b7280;font-style:italic;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.77rem;color:#4b5563;line-height:1.55;margin-bottom:0.1rem;')}</div>`).join('')}${hr}</div>` : ''}
+        ${projSection(lbl('Projects'), { item: 'margin-bottom:0.7rem;', name: 'font-size:0.88rem;font-weight:700;color:#111827;', link: 'font-size:0.72rem;color:#6b7280;white-space:nowrap;' }, '', `<div style="height:0.4rem"></div>${hr}`)}
         ${edus.length ? `<div>${lbl('Education')}${edus.map(ed => `<div style="margin-bottom:0.5rem;"><span style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</span>${ed.degree || ed.years ? `<span style="font-size:0.78rem;color:#6b7280;"> — ${s(ed.degree)}${ed.years ? ' (' + s(ed.years) + ')' : ''}</span>` : ''}</div>`).join('')}<div style="height:0.75rem"></div>${hr}</div>` : ''}
         ${skills.length ? `<div>${lbl('Skills')}<p style="font-size:0.78rem;color:#4b5563;line-height:1.7;margin:0;">${skills.map(s).join(' · ')}</p></div>` : ''}
       </div>`;
@@ -1322,6 +1505,7 @@ function renderPreview(fade = false) {
           <div style="padding:1.75rem 1.75rem 1.75rem 2.25rem;border-right:1px solid #f3f4f6;">
             ${f.summary ? `<div style="margin-bottom:1.75rem;">${lbl('Executive Summary')}<p style="font-size:0.82rem;color:#374151;line-height:1.7;margin:0;">${s(f.summary)}</p></div>` : ''}
             ${jobs.length ? `<div>${lbl('Experience').replace('margin-bottom:0.6rem', 'margin-bottom:0.85rem')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1.25rem;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:0.92rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.7rem;color:#9ca3af;font-family:'DM Mono',monospace;white-space:nowrap;margin-left:0.5rem;">${s(job.years)}</div></div><div style="font-size:0.8rem;color:${ac};font-weight:700;margin-bottom:0.5rem;letter-spacing:0.03em;">${s(job.company)}</div>${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.6;margin-bottom:0.18rem;padding-left:0.75rem;position:relative;', 'margin:0;padding-left:0.25rem;list-style:none;', `<span style="position:absolute;left:0;color:${ac};">›</span>`)}</div>`).join('')}</div>` : ''}
+            ${projSection(lbl('Projects'), { name: 'font-size:0.9rem;font-weight:700;color:#111827;' }, 'margin-top:0.75rem;')}
           </div>
           <div style="padding:1.75rem 1.75rem 1.75rem 1.5rem;background:#fafafa;">
             ${edus.length ? `<div style="margin-bottom:1.5rem;">${lbl('Education')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.8rem;"><div style="font-size:0.84rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.75rem;color:#6b7280;">${s(ed.degree)}</div>${ed.years ? `<div style="font-size:0.72rem;color:#9ca3af;font-family:'DM Mono',monospace;">${s(ed.years)}</div>` : ''}</div>`).join('')}</div>` : ''}
@@ -1348,6 +1532,7 @@ function renderPreview(fade = false) {
         <div style="padding:2rem;background:#fff;">
           ${f.summary ? `<div style="margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:2px solid #f3f4f6;">${lbl('About').replace('margin-bottom:0.75rem', 'margin-bottom:0.5rem')}<p style="font-size:0.82rem;color:#374151;line-height:1.65;margin:0;">${s(f.summary)}</p></div>` : ''}
           ${jobs.length ? `<div style="margin-bottom:1.5rem;">${lbl('Work Experience')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1rem;padding-left:0.75rem;border-left:2px solid ${ac}44;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;"><div style="font-size:0.9rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.72rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</div></div><div style="font-size:0.78rem;color:${ac};font-weight:600;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.77rem;color:#4b5563;line-height:1.55;margin-bottom:0.12rem;', 'margin:0;padding-left:0.9rem;list-style:disc;')}</div>`).join('')}</div>` : ''}
+          ${projSection(lbl('Projects'), { item: `margin-bottom:0.75rem;padding-left:0.75rem;border-left:2px solid ${ac}44;`, name: 'font-size:0.88rem;font-weight:700;color:#111827;' }, 'margin-bottom:1.5rem;')}
           ${edus.length ? `<div>${lbl('Education')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.6rem;padding-left:0.75rem;border-left:2px solid ${ac}44;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.78rem;color:#6b7280;">${s(ed.degree)}${ed.years ? ' · ' + s(ed.years) : ''}</div></div>`).join('')}</div>` : ''}
         </div>
       </div>`;
@@ -1369,6 +1554,7 @@ function renderPreview(fade = false) {
           </div>
           <div style="padding:1.5rem 1.75rem;">
             ${jobs.length ? `<div style="margin-bottom:1.5rem;">${lbl('Work Experience').replace('margin-bottom:0.5rem', 'margin-bottom:0.75rem')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1rem;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;"><div style="font-size:0.9rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.72rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</div></div><div style="font-size:0.78rem;color:${ac};font-weight:600;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.77rem;color:#4b5563;line-height:1.55;margin-bottom:0.1rem;')}</div>`).join('')}</div>` : ''}
+            ${projSection(lbl('Projects').replace('margin-bottom:0.5rem', 'margin-bottom:0.75rem'), {}, 'margin-bottom:1.5rem;')}
             ${edus.length ? `<div>${lbl('Education').replace('margin-bottom:0.5rem', 'margin-bottom:0.75rem')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.6rem;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.78rem;color:#6b7280;">${s(ed.degree)}${ed.years ? ' · ' + s(ed.years) : ''}</div></div>`).join('')}</div>` : ''}
           </div>
         </div>
@@ -1404,6 +1590,7 @@ function renderPreview(fade = false) {
                     ${bullets(job, 'font-size:0.88rem;color:#3c2a14;line-height:1.45;margin-bottom:0.1rem;padding-left:0.85rem;position:relative;', 'margin:0;padding-left:0.25rem;list-style:none;', `<span style="position:absolute;left:0;color:${ac};font-size:0.55rem;top:0.4rem;">◆</span>`)}
                   </div>`).join('')}
               </div>` : ''}
+            ${projSection(h2('Projects'), { item: 'margin-bottom:0.9rem;', name: 'font-size:1.02rem;font-weight:600;color:#1c1209;', link: `font-size:0.74rem;color:#92400e;font-family:'DM Sans',sans-serif;white-space:nowrap;`, desc: 'font-size:0.88rem;color:#3c2a14;line-height:1.45;margin-top:0.1rem;' }, 'margin-bottom:2rem;')}
           </div>
           <div>
             ${edus.length ? `
@@ -1463,6 +1650,7 @@ function renderPreview(fade = false) {
                     ${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-bottom:0.12rem;')}
                   </div>`).join('')}
               </div>` : ''}
+            ${projSection(lbl('Projects', 28), { item: 'margin-bottom:0.9rem;padding-left:1rem;border-left:2px solid #f3f4f6;', name: 'font-size:0.92rem;font-weight:700;color:#111827;' }, 'margin-top:0.4rem;')}
           </div>
           <div style="padding:2rem 1.75rem 2rem 1.5rem;background:#f9fafb;">
             ${edus.length ? `
@@ -1513,6 +1701,7 @@ function renderPreview(fade = false) {
                 </div>
               </div>`).join('')}
           </div>` : ''}
+        ${projSection(lbl('Projects'), { link: `font-size:0.7rem;color:${ac};font-family:'DM Mono',monospace;white-space:nowrap;` }, 'margin-top:1.6rem;')}
         ${edus.length || skills.length ? `
           <div style="display:grid;grid-template-columns:${edus.length && skills.length ? '1fr 1fr' : '1fr'};gap:2rem;margin-top:1.75rem;padding-top:1.5rem;border-top:1px solid #f3f4f6;">
             ${edus.length ? `<div>${lbl('Education')}${edus.map(ed => `
@@ -1544,6 +1733,7 @@ function renderPreview(fade = false) {
             </div>
             ${bullets(job, 'font-size:0.81rem;line-height:1.45;margin-bottom:0.12rem;', 'margin:0.3rem 0 0;padding-left:1.15rem;list-style:disc;')}
           </div>`).join('')}` : ''}
+        ${projSection(h2('Projects'), { item: 'margin-bottom:0.55rem;', name: 'font-size:0.86rem;font-weight:700;color:#111;', link: 'font-size:0.8rem;color:#111;white-space:nowrap;', desc: 'font-size:0.81rem;line-height:1.45;margin-top:0.1rem;color:#111;' })}
         ${edus.length ? `${h2('Education')}${edus.map(ed => `
           <div style="display:flex;justify-content:space-between;gap:1rem;font-size:0.83rem;margin-bottom:0.3rem;">
             <span><strong>${s(ed.school)}</strong>${ed.degree ? ` &mdash; ${s(ed.degree)}` : ''}</span>
@@ -1554,6 +1744,25 @@ function renderPreview(fade = false) {
   }
 
   const preview = $('#resumePreview');
+  // Fit to 1 page: shrink every rem-based size (text, spacing) by the same factor,
+  // finding the largest factor that still fits. Page width and height stay true Letter.
+  fitScale = 1;
+  if (fitOne && content) {
+    // Measure the template itself (not the preview box, which has its own min-height),
+    // and require it to fit strictly inside one Letter page so print never spills a blank page 2.
+    const fits = () => (preview.firstElementChild ? preview.firstElementChild.offsetHeight : 0) <= PAGE_H - 2;
+    preview.innerHTML = html;
+    if (!fits()) {
+      let lo = FIT_MIN, hi = 1, best = FIT_MIN;
+      for (let k = 0; k < 9; k++) {
+        const mid = (lo + hi) / 2;
+        preview.innerHTML = scaleRem(html, mid);
+        if (fits()) { best = mid; lo = mid; } else { hi = mid; }
+      }
+      fitScale = best;
+      html = scaleRem(html, best);
+    }
+  }
   if (fade) {
     preview.style.opacity = '0.55';
     requestAnimationFrame(() => requestAnimationFrame(() => { preview.style.opacity = '1'; }));
@@ -1587,9 +1796,28 @@ function fitPreview() {
     frame.appendChild(line);
   }
   const pc = $('#pageCount');
-  pc.textContent = pages === 1 ? '1 page' : `${pages} pages`;
+  pc.textContent = (pages === 1 ? '1 page' : `${pages} pages`) + (fitOne && fitScale < 1 ? ` · ${Math.round(fitScale * 100)}%` : '');
+  const fb = $('#fitBtn');
+  if (fb) fb.classList.toggle('nudge', !fitOne && pages > 1);
+  if (fitOne && pages > 1 && !fitWarned) { fitWarned = true; toast('Still over a page at the smallest size — trim a few bullets'); }
+  if (pages === 1) fitWarned = false;
   pc.classList.toggle('warn', pages > 2);
   pc.title = pages > 2 ? 'Most recruiters prefer 1–2 pages' : 'US Letter pages';
+}
+
+let fitWarned = false;
+function updateFitBtn() {
+  const fb = $('#fitBtn');
+  if (!fb) return;
+  fb.setAttribute('aria-pressed', String(fitOne));
+  fb.textContent = fitOne ? '✓ Fit to 1 page' : 'Fit to 1 page';
+}
+function toggleFit() {
+  fitOne = !fitOne;
+  updateFitBtn();
+  renderPreview(true);
+  saveToStorage();
+  if (fitOne) toast(fitScale < 1 ? `Shrunk to ${Math.round(fitScale * 100)}% to fit one page` : 'Already fits on one page');
 }
 
 function renderAll() {
@@ -1604,37 +1832,109 @@ function renderAll() {
    ===================================================== */
 const DOWNLOAD_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
 
+/* The two libraries live in this repo (assets/vendor) and load only when you first click Download. */
+const PDF_LIBS = ['assets/vendor/html2canvas-1.4.1.min.js', 'assets/vendor/jspdf-2.5.1.umd.min.js'];
+let pdfLibsReady = null;
+function loadPdfLibs() {
+  if (window.html2canvas && window.jspdf) return Promise.resolve();
+  if (!pdfLibsReady) {
+    pdfLibsReady = Promise.all(PDF_LIBS.map(src => new Promise((ok, fail) => {
+      const el = document.createElement('script');
+      el.src = src; el.onload = ok; el.onerror = () => fail(new Error('Could not load ' + src));
+      document.head.appendChild(el);
+    }))).catch(e => { pdfLibsReady = null; throw e; });
+  }
+  return pdfLibsReady;
+}
+
+/* Where each PDF page should end, in page pixels. Breaks land at PAGE_H unless that would
+   cut through a job/project/education entry (.rb-avoid); then the page ends just above it. */
+function pageBreaks(page, totalH) {
+  const box = page.getBoundingClientRect();
+  const scale = box.width / PAGE_W || 1;
+  const blocks = $$('.rb-avoid', page).map(el => {
+    const r = el.getBoundingClientRect();
+    return [(r.top - box.top) / scale, (r.bottom - box.top) / scale];
+  });
+  const breaks = [];
+  let start = 0;
+  while (totalH - start > PAGE_H + 2) {
+    let cut = start + PAGE_H;
+    const hit = blocks.filter(([t, bt]) => t < cut && bt > cut && t > start + 120);
+    if (hit.length) cut = Math.min(...hit.map(([t]) => t)) - 8;
+    breaks.push(cut);
+    start = cut;
+  }
+  breaks.push(totalH);
+  return breaks;
+}
+
 async function downloadPDF() {
   if (!hasContent(getFields())) { toast('Add some content first'); return; }
-  if (typeof html2pdf === 'undefined') { toast('PDF library didn’t load — use Print / Save as text PDF instead'); return; }
 
   const btn = $('#downloadBtn');
   btn.disabled = true;
   btn.innerHTML = `<span class="spin">⟳</span> Generating…`;
 
   try {
+    await loadPdfLibs();
     renderPreview();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-    const wrapper = document.createElement('div');
-    wrapper.style.cssText = `width:${PAGE_W}px;background:#fff;position:relative;`;
-    wrapper.innerHTML = $('#resumePreview').innerHTML;
+    const page = $('#resumePreview');
+    const totalH = Math.max(PAGE_H, Math.ceil(page.scrollHeight));
+    const breaks = pageBreaks(page, totalH);
+    const SCALE = 2;
 
-    const wm = document.createElement('div');
-    wm.textContent = 'Generated via curtisvenn.com';
-    wm.style.cssText = 'position:absolute;bottom:6px;right:10px;font-size:7pt;color:rgba(0,0,0,0.18);font-family:sans-serif;';
-    wrapper.appendChild(wm);
+    // Photograph a clean copy of the page: true Letter width, no zoom, nothing around it.
+    // This happens inside html2canvas's own copy of the document, so the app layout, scroll
+    // position and screen size can't crop or shift it (the cause of the old half-page bug).
+    const canvas = await html2canvas(page, {
+      scale: SCALE,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      width: PAGE_W, height: totalH,
+      windowWidth: PAGE_W, windowHeight: totalH,
+      scrollX: 0, scrollY: 0, x: 0, y: 0,
+      onclone: doc => {
+        const el = doc.getElementById('resumePreview');
+        doc.body.replaceChildren(el);
+        doc.documentElement.style.cssText = 'margin:0;padding:0;background:#fff;';
+        doc.body.style.cssText = 'margin:0;padding:0;background:#fff;display:block;min-height:0;';
+        el.style.cssText += ';position:relative;top:0;left:0;transform:none;box-shadow:none;border-radius:0;' +
+          `width:${PAGE_W}px;min-height:${PAGE_H}px;opacity:1;margin:0;`;
+      },
+    });
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait', compress: true });
+    const PT_W = pdf.internal.pageSize.getWidth(), PT_H = pdf.internal.pageSize.getHeight();
+    const ptPerPx = PT_W / PAGE_W;
+
+    let from = 0;
+    breaks.forEach((to, i) => {
+      const sliceH = Math.min(PAGE_H, to - from);
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = Math.round(sliceH * SCALE);
+      const ctx = slice.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, Math.round(from * SCALE), canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(slice.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, PT_W, sliceH * ptPerPx, undefined, 'FAST');
+      from = to;
+    });
+    pdf.setPage(breaks.length);
+    pdf.setFontSize(6);
+    pdf.setTextColor(190);
+    pdf.text('Generated via curtisvenn.com', PT_W - 10, PT_H - 6, { align: 'right' });
 
     const name = ($('#inputName').value || 'resume').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') || 'resume';
-    await html2pdf().set({
-      margin: 0,
-      filename: `${name}.pdf`,
-      image: { type: 'jpeg', quality: 0.97 },
-      html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: PAGE_W },
-      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: '.rb-avoid' },
-    }).from(wrapper).save();
-    toast('PDF downloaded');
+    pdf.setProperties({ title: `${$('#inputName').value || 'Resume'} — Resume`, creator: 'curtisvenn.com Resume Builder' });
+    pdf.save(`${name}.pdf`);
+    toast(breaks.length > 1 ? `PDF downloaded (${breaks.length} pages)` : 'PDF downloaded');
   } catch (e) {
     console.error(e);
     toast('Couldn’t generate the PDF — try Print / Save as text PDF');
@@ -1671,6 +1971,7 @@ $('#skillInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.p
 $('#aiSummaryBtn').addEventListener('click', generateSummary);
 $('#downloadBtn').addEventListener('click', downloadPDF);
 $('#printBtn').addEventListener('click', printResume);
+$('#fitBtn').addEventListener('click', toggleFit);
 $('#clearBtn').addEventListener('click', clearAll);
 $('#loadSampleBtn').addEventListener('click', () => loadSampleData(true));
 $('#exportBtn').addEventListener('click', exportJSON);
@@ -1682,7 +1983,24 @@ $$('.swatch[data-color]').forEach(sw => {
 });
 $('#customColor').addEventListener('input', e => { applyAccent(e.target.value); renderPreview(); debounceSave(); });
 
-window.addEventListener('beforeunload', () => { clearTimeout(saveDebounce); saveToStorage(); });
+const flushSave = () => { clearTimeout(saveDebounce); saveToStorage(); };
+window.addEventListener('beforeunload', flushSave);
+window.addEventListener('pagehide', flushSave);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+
+/* Keyboard shortcuts: Ctrl/⌘+P print · Ctrl/⌘+S save · Ctrl/⌘+Shift+S download a backup */
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? '⌘' : 'Ctrl';
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p' && !e.shiftKey) { e.preventDefault(); printResume(); }
+  else if (k === 's' && e.shiftKey) { e.preventDefault(); exportJSON(); }
+  else if (k === 's') { e.preventDefault(); flushSave(); toast(`Saved in this browser · ${MOD}+Shift+S downloads a backup`); }
+});
+$('#shortcutHint').innerHTML = `Shortcuts: <span class="kbd">${MOD}+P</span> print · <span class="kbd">${MOD}+S</span> save · <span class="kbd">${MOD}+Shift+S</span> backup`;
+$('#printBtn').title = `Print (${MOD}+P)`;
+$('#exportBtn').title = `Download a backup of your data (${MOD}+Shift+S)`;
 
 if ('ResizeObserver' in window) {
   const ro = new ResizeObserver(() => fitPreview());
@@ -1691,7 +2009,7 @@ if ('ResizeObserver' in window) {
 } else {
   window.addEventListener('resize', fitPreview);
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (fitOne ? renderPreview() : fitPreview()));
 
 /* =====================================================
    INIT — load saved data, fall back to your real resume
@@ -1701,6 +2019,13 @@ $('#aiSummaryBtn').title = AI_ENDPOINT ? 'Generate a summary with AI' : 'Write a
 
 if (!loadFromStorage()) loadSampleData(false);
 else renderAll();
+
+/* Site nav: mobile menu */
+(() => {
+  const t = $('.nav-toggle'), l = $('.nav-links');
+  if (!t || !l) return;
+  t.addEventListener('click', () => t.setAttribute('aria-expanded', l.classList.toggle('open')));
+})();
 </script>
 </body>
 </html>
