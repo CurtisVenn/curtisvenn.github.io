@@ -428,6 +428,15 @@
       .nav-links a { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
     }
 
+    .fit-btn {
+      font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 999px;
+      border: 1px solid var(--line-2); color: var(--ink-2); background: #fff; transition: all .15s; white-space: nowrap;
+    }
+    .fit-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .fit-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .fit-btn.nudge { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+    .kbd { font-family: 'DM Mono', monospace; font-size: 0.6rem; padding: 0.05rem 0.3rem; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; background: #fff; color: var(--ink-2); }
+
     .rb-avoid { break-inside: avoid; page-break-inside: avoid; }
 
     @media (max-width: 900px) {
@@ -562,6 +571,12 @@
           <div id="workContainer"></div>
 
           <div style="display: flex; align-items: center; justify-content: space-between; margin: 1.25rem 0 0.75rem;">
+            <div class="section-label" style="margin-bottom: 0; flex: 1;">Projects</div>
+            <button type="button" class="btn-outline btn-accent" style="margin-left: 0.75rem;" onclick="addProj()">+ Add</button>
+          </div>
+          <div id="projContainer"></div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; margin: 1.25rem 0 0.75rem;">
             <div class="section-label" style="margin-bottom: 0; flex: 1;">Education</div>
             <button type="button" class="btn-outline btn-accent" style="margin-left: 0.75rem;" onclick="addEdu()">+ Add</button>
           </div>
@@ -624,6 +639,7 @@
         </div>
         <input type="file" id="importFile" accept="application/json,.json" hidden>
         <p class="footer-hint">Download PDF is a pixel-perfect image. Print → "Save as PDF" keeps text selectable, which is what applicant-tracking systems read.</p>
+        <p class="footer-hint" id="shortcutHint"></p>
       </div>
     </aside>
 
@@ -636,6 +652,7 @@
           <div id="previewDots" style="display: flex; gap: 4px; align-items: center;"></div>
         </div>
         <div style="display:flex;align-items:center;gap:0.6rem;font-size: 0.7rem;">
+          <button type="button" id="fitBtn" class="fit-btn" aria-pressed="false" title="Shrink spacing and text just enough to fit one page">Fit to 1 page</button>
           <span id="pageCount" title="US Letter pages">1 page</span>
           <span id="currentTemplateName" style="color: var(--ink-2); font-weight: 600;">Modern</span>
         </div>
@@ -672,6 +689,7 @@ const PAGE_W = 816;           // 8.5in at 96dpi
 const PAGE_H = 1056;          // 11in at 96dpi
 const FILL = 'min-height:1054px;display:flex;flex-direction:column;'; // fills one Letter page without spilling a blank 2nd
 const DEFAULT_ACCENT = '#0f766e';
+const FIT_MIN = 0.72;         // never shrink below 72% — past that it's time to trim content
 
 /* =====================================================
    HELPERS
@@ -684,6 +702,13 @@ const s = escapeHtml;
 const str = v => (typeof v === 'string' ? v : (v == null ? '' : String(v)));
 const det = job => (job.details || []).filter(d => str(d).trim());
 const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+
+/* Scale rem values inside style="" attributes only (user text is escaped, so it can't be touched). */
+function scaleRem(html, z) {
+  if (z >= 1) return html;
+  return html.replace(/style="([^"]*)"/g, (m, st) =>
+    'style="' + st.replace(/(\d*\.?\d+)rem/g, (_, n) => +(parseFloat(n) * z).toFixed(3) + 'rem') + '"');
+}
 
 function hexRgb(h) { h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.slice(i, i+2), 16)); }
 function mix(hex, to, t) {
@@ -714,11 +739,15 @@ function toast(msg) {
    ===================================================== */
 let jobs = [];
 let edus = [];
+let projects = [];
 let skills = [];
 let currentTemplate = 'modern';
 let accentColor = DEFAULT_ACCENT;
 let collapsedJobs = new Set();
 let collapsedEdus = new Set();
+let collapsedProjs = new Set();
+let fitOne = true;       // "Fit to 1 page" toggle (on by default)
+let fitScale = 1;        // how much it had to shrink
 let saveTimer = null;
 
 const FIELDS = {
@@ -745,7 +774,7 @@ const TEMPLATES = [
 function collectData() {
   const d = {};
   for (const [id, key] of Object.entries(FIELDS)) d[key] = $('#' + id).value;
-  return { ...d, jobs, edus, skills, template: currentTemplate, accent: accentColor };
+  return { ...d, jobs, edus, projects, skills, template: currentTemplate, accent: accentColor, fit: fitOne };
 }
 
 function saveToStorage() {
@@ -764,15 +793,29 @@ const normJob = j => ({
   details: Array.isArray(j?.details) ? j.details.map(str) : [''],
 });
 const normEdu = e => ({ school: str(e?.school), degree: str(e?.degree), years: str(e?.years) });
+const normProj = p => ({ name: str(p?.name), link: str(p?.link), desc: str(p?.desc) });
+
+/* Your projects. Used when a saved resume predates the Projects section, so they show up without retyping. */
+const DEFAULT_PROJECTS = [
+  { name: 'Camera Roll Call', link: 'curtisvenn.com/camera-roll-call',
+    desc: 'iPhone party game where friends guess whose camera roll a photo came from. Phone-to-phone for up to 16 players with no servers or accounts. Built in Swift with Claude Code; in TestFlight beta.' },
+  { name: 'curtisvenn.com', link: 'curtisvenn.com',
+    desc: 'Photography portfolio and business site, hand-built in HTML, CSS and JavaScript with AI. Home to my free tools and small-business website concepts.' },
+  { name: 'Resume Builder', link: 'curtisvenn.com/resumebuilder.html',
+    desc: 'Private in-browser resume editor with 10 templates, live preview, fit-to-one-page and PDF export. It made this resume.' },
+];
 
 function applyData(d) {
   for (const [id, key] of Object.entries(FIELDS)) $('#' + id).value = str(d[key]);
   jobs   = Array.isArray(d.jobs)   ? d.jobs.map(normJob) : [];
   edus   = Array.isArray(d.edus)   ? d.edus.map(normEdu) : [];
+  projects = Array.isArray(d.projects) ? d.projects.map(normProj) : DEFAULT_PROJECTS.map(normProj);
   skills = Array.isArray(d.skills) ? d.skills.map(str).filter(x => x.trim()) : [];
   currentTemplate = TEMPLATES.some(t => t.id === d.template) ? d.template : 'modern';
   applyAccent(isHex(d.accent) ? d.accent : DEFAULT_ACCENT);
-  collapsedJobs.clear(); collapsedEdus.clear();
+  fitOne = d.fit === undefined ? true : !!d.fit;   // on by default; your choice is remembered
+  collapsedJobs.clear(); collapsedEdus.clear(); collapsedProjs.clear();
+  updateFitBtn();
 }
 
 function loadFromStorage() {
@@ -870,6 +913,7 @@ function loadSampleData(askFirst = false) {
       { school: 'Weber State University', degree: 'General Studies', years: '' },
       { school: 'Udemy', degree: 'Agile Scrum / Scrum Master', years: 'Current' },
     ],
+    projects: DEFAULT_PROJECTS,
     skills: [
       'Client Relations', 'Onboarding', 'Data Entry', 'HTML', 'Research',
       'Document Proofreading', 'CPR / First Aid', 'CRM Software', 'AI Prompting',
@@ -878,6 +922,7 @@ function loadSampleData(askFirst = false) {
     ],
     template: currentTemplate,
     accent: accentColor,
+    fit: fitOne,
   });
   saveToStorage();
   renderAll();
@@ -1116,6 +1161,43 @@ function renderForm() {
     ec.appendChild(div);
   });
 
+  const pc = $('#projContainer');
+  pc.innerHTML = projects.length ? '' : `<div style="text-align:center;padding:0.75rem 0.5rem;color:var(--muted);font-size:0.78rem;">No projects yet.</div>`;
+  projects.forEach((pr, i) => {
+    const collapsed = collapsedProjs.has(i);
+    const div = document.createElement('div');
+    div.className = 'entry-card';
+    div.innerHTML = `
+      <div class="entry-card-header" id="projHead-${i}" onclick="toggleProj(${i})">
+        <div style="display:flex;align-items:center;gap:0.5rem;overflow:hidden;flex:1;min-width:0;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2.5" style="flex-shrink:0"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>
+          <span class="t" style="font-size:0.78rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s(pr.name) || 'Untitled Project'}</span>
+        </div>
+        <div style="display:flex;gap:0.25rem;align-items:center;flex-shrink:0;" onclick="event.stopPropagation()">
+          <button type="button" class="reorder-btn" onclick="moveProj(${i}, -1)" title="Move up" ${i===0?'disabled':''}>▲</button>
+          <button type="button" class="reorder-btn" onclick="moveProj(${i}, 1)" title="Move down" ${i===projects.length-1?'disabled':''}>▼</button>
+          <button type="button" onclick="removeProj(${i})" class="btn-outline btn-danger" style="padding:0.2rem 0.4rem;font-size:0.68rem;" title="Remove">✕</button>
+          <span class="chevron ${collapsed ? '' : 'open'}" style="color:#6b7280;font-size:0.75rem;pointer-events:none;">▾</span>
+        </div>
+      </div>
+      <div class="entry-card-body ${collapsed ? 'collapsed' : ''}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+          <div>
+            <label class="form-label">Project</label>
+            <input oninput="updateProj(${i},'name',this.value)" value="${s(pr.name)}" placeholder="Project name" class="form-input" data-proj-name="${i}">
+          </div>
+          <div>
+            <label class="form-label">Link (optional)</label>
+            <input oninput="updateProj(${i},'link',this.value)" value="${s(pr.link)}" placeholder="yoursite.com/project" class="form-input">
+          </div>
+        </div>
+        <label class="form-label">What it is / what you did</label>
+        <textarea oninput="updateProj(${i},'desc',this.value)" rows="3" class="form-input" placeholder="One or two lines: what it does and your part in it.">${s(pr.desc)}</textarea>
+      </div>
+    `;
+    pc.appendChild(div);
+  });
+
   $('#skillList').innerHTML = skills.map((sk, i) =>
     `<div class="skill-chip"><span>${s(sk)}</span><button type="button" onclick="removeSkill(${i})" title="Remove ${s(sk)}" aria-label="Remove ${s(sk)}">✕</button></div>`
   ).join('');
@@ -1134,6 +1216,7 @@ function swapSet(set, a, b) {
 const focusSoon = sel => requestAnimationFrame(() => { const el = $(sel); if (el) el.focus(); });
 
 function toggleJob(i) { collapsedJobs.has(i) ? collapsedJobs.delete(i) : collapsedJobs.add(i); renderForm(); }
+function toggleProj(i) { collapsedProjs.has(i) ? collapsedProjs.delete(i) : collapsedProjs.add(i); renderForm(); }
 function toggleEdu(i) { collapsedEdus.has(i) ? collapsedEdus.delete(i) : collapsedEdus.add(i); renderForm(); }
 
 function updateJob(i, field, value) {
@@ -1203,6 +1286,30 @@ function moveEdu(i, dir) {
   renderForm(); renderPreview(); debounceSave();
 }
 
+function addProj() {
+  projects.push({ name: '', link: '', desc: '' });
+  renderForm(); renderPreview(); debounceSave();
+  focusSoon(`[data-proj-name="${projects.length - 1}"]`);
+}
+function updateProj(i, field, value) {
+  projects[i][field] = value;
+  if (field === 'name') { const h = $(`#projHead-${i}`); if (h) $('.t', h).textContent = value || 'Untitled Project'; }
+  renderPreview(); debounceSave();
+}
+function removeProj(i) {
+  const pr = projects[i];
+  if ((pr.name || pr.desc) && !confirm(`Remove "${pr.name || 'this project'}"?`)) return;
+  projects.splice(i, 1); collapsedProjs = shiftSet(collapsedProjs, i);
+  renderForm(); renderPreview(); debounceSave();
+}
+function moveProj(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= projects.length) return;
+  [projects[i], projects[j]] = [projects[j], projects[i]];
+  swapSet(collapsedProjs, i, j);
+  renderForm(); renderPreview(); debounceSave();
+}
+
 function addSkill() {
   const input = $('#skillInput');
   const parts = input.value.split(/[,;\n]/).map(p => p.trim()).filter(Boolean);
@@ -1219,8 +1326,8 @@ function removeSkill(i) { skills.splice(i, 1); renderForm(); renderPreview(); de
 function clearAll() {
   if (!confirm('Clear everything and start fresh? (Tip: Export first if you want a backup.)')) return;
   Object.keys(FIELDS).forEach(id => { $('#' + id).value = ''; });
-  jobs = []; edus = []; skills = [];
-  collapsedJobs.clear(); collapsedEdus.clear();
+  jobs = []; edus = []; projects = []; skills = [];
+  collapsedJobs.clear(); collapsedEdus.clear(); collapsedProjs.clear();
   lastDraft = '';
   renderAll(); saveToStorage();
 }
@@ -1252,7 +1359,7 @@ function getFields() {
 }
 
 function hasContent(f) {
-  return !!(f.name.trim() || f.title.trim() || f.summary.trim() || jobs.length || edus.length || skills.length);
+  return !!(f.name.trim() || f.title.trim() || f.summary.trim() || jobs.length || edus.length || projects.length || skills.length);
 }
 
 /* =====================================================
@@ -1269,6 +1376,28 @@ function renderPreview(fade = false) {
     return d.length ? `<ul style="${ulStyle}">${d.map(x => `<li style="${liStyle}">${marker}${s(x)}</li>`).join('')}</ul>` : '';
   };
   const content = hasContent(f);
+  // Projects: one renderer, styled per template below
+  const projs = projects.filter(p => p.name.trim() || p.desc.trim());
+  const linkHref = l => /^https?:\/\//i.test(l) ? l : 'https://' + l.replace(/^\/+/, '');
+  const linkText = l => l.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const projSection = (label, o = {}, wrap = '', after = '') => {
+    if (!projs.length) return '';
+    const st = {
+      item: 'margin-bottom:0.75rem;',
+      name: 'font-size:0.86rem;font-weight:700;color:#111827;',
+      link: `font-size:0.72rem;color:${ac};white-space:nowrap;`,
+      desc: 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-top:0.15rem;',
+      ...o,
+    };
+    return `<div style="${wrap}">${label}${projs.map(p => `
+      <div class="rb-avoid" style="${st.item}">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;">
+          <span style="${st.name}">${s(p.name)}</span>
+          ${p.link.trim() ? `<a href="${s(linkHref(p.link.trim()))}" style="${st.link}text-decoration:none;">${s(linkText(p.link))}</a>` : ''}
+        </div>
+        ${p.desc.trim() ? `<div style="${st.desc}">${s(p.desc)}</div>` : ''}
+      </div>`).join('')}${after}</div>`;
+  };
   let html = '';
 
   if (!content) {
@@ -1314,6 +1443,7 @@ function renderPreview(fade = false) {
                     ${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-bottom:0.15rem;')}
                   </div>`).join('')}
               </div>` : ''}
+            ${projSection(`<div style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${ac};margin-bottom:0.85rem;padding-bottom:0.35rem;border-bottom:1.5px solid ${ac}44;">Projects</div>`, {}, 'margin-bottom:1.75rem;')}
             ${edus.length ? `
               <div>
                 <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${ac};margin-bottom:0.85rem;padding-bottom:0.35rem;border-bottom:1.5px solid ${ac}44;">Education</div>
@@ -1338,6 +1468,7 @@ function renderPreview(fade = false) {
         </div>
         ${f.summary ? `<div style="margin-bottom:1.25rem;">${h3('Summary')}<p style="font-size:0.82rem;color:#4b5563;line-height:1.65;margin:0;">${s(f.summary)}</p></div>` : ''}
         ${jobs.length ? `<div style="margin-bottom:1.25rem;">${h3('Work Experience')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1rem;"><div style="display:flex;justify-content:space-between;gap:0.75rem;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.75rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</div></div><div style="font-size:0.8rem;color:${ac};font-weight:600;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-bottom:0.12rem;')}</div>`).join('')}</div>` : ''}
+        ${projSection(h3('Projects'), {}, 'margin-bottom:1.25rem;')}
         ${edus.length ? `<div style="margin-bottom:1.25rem;">${h3('Education')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.6rem;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.78rem;color:#6b7280;">${s(ed.degree)}${ed.years ? ' · ' + s(ed.years) : ''}</div></div>`).join('')}</div>` : ''}
         ${skills.length ? `<div>${h3('Skills')}<p style="font-size:0.8rem;color:#4b5563;line-height:1.7;margin:0;">${skills.map(s).join(' &nbsp;·&nbsp; ')}</p></div>` : ''}
       </div>`;
@@ -1353,6 +1484,7 @@ function renderPreview(fade = false) {
         ${hr}
         ${f.summary ? `<p style="font-size:0.82rem;color:#374151;line-height:1.65;margin:0 0 1.25rem;">${s(f.summary)}</p>${hr}` : ''}
         ${jobs.length ? `<div>${lbl('Experience')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:0.9rem;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;"><span style="font-size:0.88rem;font-weight:700;color:#111827;">${s(job.job)}</span><span style="font-size:0.72rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</span></div><div style="font-size:0.78rem;color:#6b7280;font-style:italic;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.77rem;color:#4b5563;line-height:1.55;margin-bottom:0.1rem;')}</div>`).join('')}${hr}</div>` : ''}
+        ${projSection(lbl('Projects'), { item: 'margin-bottom:0.7rem;', name: 'font-size:0.88rem;font-weight:700;color:#111827;', link: 'font-size:0.72rem;color:#6b7280;white-space:nowrap;' }, '', `<div style="height:0.4rem"></div>${hr}`)}
         ${edus.length ? `<div>${lbl('Education')}${edus.map(ed => `<div style="margin-bottom:0.5rem;"><span style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</span>${ed.degree || ed.years ? `<span style="font-size:0.78rem;color:#6b7280;"> — ${s(ed.degree)}${ed.years ? ' (' + s(ed.years) + ')' : ''}</span>` : ''}</div>`).join('')}<div style="height:0.75rem"></div>${hr}</div>` : ''}
         ${skills.length ? `<div>${lbl('Skills')}<p style="font-size:0.78rem;color:#4b5563;line-height:1.7;margin:0;">${skills.map(s).join(' · ')}</p></div>` : ''}
       </div>`;
@@ -1374,6 +1506,7 @@ function renderPreview(fade = false) {
           <div style="padding:1.75rem 1.75rem 1.75rem 2.25rem;border-right:1px solid #f3f4f6;">
             ${f.summary ? `<div style="margin-bottom:1.75rem;">${lbl('Executive Summary')}<p style="font-size:0.82rem;color:#374151;line-height:1.7;margin:0;">${s(f.summary)}</p></div>` : ''}
             ${jobs.length ? `<div>${lbl('Experience').replace('margin-bottom:0.6rem', 'margin-bottom:0.85rem')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1.25rem;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:0.92rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.7rem;color:#9ca3af;font-family:'DM Mono',monospace;white-space:nowrap;margin-left:0.5rem;">${s(job.years)}</div></div><div style="font-size:0.8rem;color:${ac};font-weight:700;margin-bottom:0.5rem;letter-spacing:0.03em;">${s(job.company)}</div>${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.6;margin-bottom:0.18rem;padding-left:0.75rem;position:relative;', 'margin:0;padding-left:0.25rem;list-style:none;', `<span style="position:absolute;left:0;color:${ac};">›</span>`)}</div>`).join('')}</div>` : ''}
+            ${projSection(lbl('Projects'), { name: 'font-size:0.9rem;font-weight:700;color:#111827;' }, 'margin-top:0.75rem;')}
           </div>
           <div style="padding:1.75rem 1.75rem 1.75rem 1.5rem;background:#fafafa;">
             ${edus.length ? `<div style="margin-bottom:1.5rem;">${lbl('Education')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.8rem;"><div style="font-size:0.84rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.75rem;color:#6b7280;">${s(ed.degree)}</div>${ed.years ? `<div style="font-size:0.72rem;color:#9ca3af;font-family:'DM Mono',monospace;">${s(ed.years)}</div>` : ''}</div>`).join('')}</div>` : ''}
@@ -1400,6 +1533,7 @@ function renderPreview(fade = false) {
         <div style="padding:2rem;background:#fff;">
           ${f.summary ? `<div style="margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:2px solid #f3f4f6;">${lbl('About').replace('margin-bottom:0.75rem', 'margin-bottom:0.5rem')}<p style="font-size:0.82rem;color:#374151;line-height:1.65;margin:0;">${s(f.summary)}</p></div>` : ''}
           ${jobs.length ? `<div style="margin-bottom:1.5rem;">${lbl('Work Experience')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1rem;padding-left:0.75rem;border-left:2px solid ${ac}44;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;"><div style="font-size:0.9rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.72rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</div></div><div style="font-size:0.78rem;color:${ac};font-weight:600;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.77rem;color:#4b5563;line-height:1.55;margin-bottom:0.12rem;', 'margin:0;padding-left:0.9rem;list-style:disc;')}</div>`).join('')}</div>` : ''}
+          ${projSection(lbl('Projects'), { item: `margin-bottom:0.75rem;padding-left:0.75rem;border-left:2px solid ${ac}44;`, name: 'font-size:0.88rem;font-weight:700;color:#111827;' }, 'margin-bottom:1.5rem;')}
           ${edus.length ? `<div>${lbl('Education')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.6rem;padding-left:0.75rem;border-left:2px solid ${ac}44;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.78rem;color:#6b7280;">${s(ed.degree)}${ed.years ? ' · ' + s(ed.years) : ''}</div></div>`).join('')}</div>` : ''}
         </div>
       </div>`;
@@ -1421,6 +1555,7 @@ function renderPreview(fade = false) {
           </div>
           <div style="padding:1.5rem 1.75rem;">
             ${jobs.length ? `<div style="margin-bottom:1.5rem;">${lbl('Work Experience').replace('margin-bottom:0.5rem', 'margin-bottom:0.75rem')}${jobs.map(job => `<div class="rb-avoid" style="margin-bottom:1rem;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.75rem;"><div style="font-size:0.9rem;font-weight:700;color:#111827;">${s(job.job)}</div><div style="font-size:0.72rem;color:#9ca3af;white-space:nowrap;">${s(job.years)}</div></div><div style="font-size:0.78rem;color:${ac};font-weight:600;margin-bottom:0.4rem;">${s(job.company)}</div>${bullets(job, 'font-size:0.77rem;color:#4b5563;line-height:1.55;margin-bottom:0.1rem;')}</div>`).join('')}</div>` : ''}
+            ${projSection(lbl('Projects').replace('margin-bottom:0.5rem', 'margin-bottom:0.75rem'), {}, 'margin-bottom:1.5rem;')}
             ${edus.length ? `<div>${lbl('Education').replace('margin-bottom:0.5rem', 'margin-bottom:0.75rem')}${edus.map(ed => `<div class="rb-avoid" style="margin-bottom:0.6rem;"><div style="font-size:0.88rem;font-weight:700;color:#111827;">${s(ed.school)}</div><div style="font-size:0.78rem;color:#6b7280;">${s(ed.degree)}${ed.years ? ' · ' + s(ed.years) : ''}</div></div>`).join('')}</div>` : ''}
           </div>
         </div>
@@ -1456,6 +1591,7 @@ function renderPreview(fade = false) {
                     ${bullets(job, 'font-size:0.88rem;color:#3c2a14;line-height:1.45;margin-bottom:0.1rem;padding-left:0.85rem;position:relative;', 'margin:0;padding-left:0.25rem;list-style:none;', `<span style="position:absolute;left:0;color:${ac};font-size:0.55rem;top:0.4rem;">◆</span>`)}
                   </div>`).join('')}
               </div>` : ''}
+            ${projSection(h2('Projects'), { item: 'margin-bottom:0.9rem;', name: 'font-size:1.02rem;font-weight:600;color:#1c1209;', link: `font-size:0.74rem;color:#92400e;font-family:'DM Sans',sans-serif;white-space:nowrap;`, desc: 'font-size:0.88rem;color:#3c2a14;line-height:1.45;margin-top:0.1rem;' }, 'margin-bottom:2rem;')}
           </div>
           <div>
             ${edus.length ? `
@@ -1515,6 +1651,7 @@ function renderPreview(fade = false) {
                     ${bullets(job, 'font-size:0.78rem;color:#4b5563;line-height:1.55;margin-bottom:0.12rem;')}
                   </div>`).join('')}
               </div>` : ''}
+            ${projSection(lbl('Projects', 28), { item: 'margin-bottom:0.9rem;padding-left:1rem;border-left:2px solid #f3f4f6;', name: 'font-size:0.92rem;font-weight:700;color:#111827;' }, 'margin-top:0.4rem;')}
           </div>
           <div style="padding:2rem 1.75rem 2rem 1.5rem;background:#f9fafb;">
             ${edus.length ? `
@@ -1565,6 +1702,7 @@ function renderPreview(fade = false) {
                 </div>
               </div>`).join('')}
           </div>` : ''}
+        ${projSection(lbl('Projects'), { link: `font-size:0.7rem;color:${ac};font-family:'DM Mono',monospace;white-space:nowrap;` }, 'margin-top:1.6rem;')}
         ${edus.length || skills.length ? `
           <div style="display:grid;grid-template-columns:${edus.length && skills.length ? '1fr 1fr' : '1fr'};gap:2rem;margin-top:1.75rem;padding-top:1.5rem;border-top:1px solid #f3f4f6;">
             ${edus.length ? `<div>${lbl('Education')}${edus.map(ed => `
@@ -1596,6 +1734,7 @@ function renderPreview(fade = false) {
             </div>
             ${bullets(job, 'font-size:0.81rem;line-height:1.45;margin-bottom:0.12rem;', 'margin:0.3rem 0 0;padding-left:1.15rem;list-style:disc;')}
           </div>`).join('')}` : ''}
+        ${projSection(h2('Projects'), { item: 'margin-bottom:0.55rem;', name: 'font-size:0.86rem;font-weight:700;color:#111;', link: 'font-size:0.8rem;color:#111;white-space:nowrap;', desc: 'font-size:0.81rem;line-height:1.45;margin-top:0.1rem;color:#111;' })}
         ${edus.length ? `${h2('Education')}${edus.map(ed => `
           <div style="display:flex;justify-content:space-between;gap:1rem;font-size:0.83rem;margin-bottom:0.3rem;">
             <span><strong>${s(ed.school)}</strong>${ed.degree ? ` &mdash; ${s(ed.degree)}` : ''}</span>
@@ -1606,6 +1745,25 @@ function renderPreview(fade = false) {
   }
 
   const preview = $('#resumePreview');
+  // Fit to 1 page: shrink every rem-based size (text, spacing) by the same factor,
+  // finding the largest factor that still fits. Page width and height stay true Letter.
+  fitScale = 1;
+  if (fitOne && content) {
+    // Measure the template itself (not the preview box, which has its own min-height),
+    // and require it to fit strictly inside one Letter page so print never spills a blank page 2.
+    const fits = () => (preview.firstElementChild ? preview.firstElementChild.offsetHeight : 0) <= PAGE_H - 2;
+    preview.innerHTML = html;
+    if (!fits()) {
+      let lo = FIT_MIN, hi = 1, best = FIT_MIN;
+      for (let k = 0; k < 9; k++) {
+        const mid = (lo + hi) / 2;
+        preview.innerHTML = scaleRem(html, mid);
+        if (fits()) { best = mid; lo = mid; } else { hi = mid; }
+      }
+      fitScale = best;
+      html = scaleRem(html, best);
+    }
+  }
   if (fade) {
     preview.style.opacity = '0.55';
     requestAnimationFrame(() => requestAnimationFrame(() => { preview.style.opacity = '1'; }));
@@ -1639,9 +1797,28 @@ function fitPreview() {
     frame.appendChild(line);
   }
   const pc = $('#pageCount');
-  pc.textContent = pages === 1 ? '1 page' : `${pages} pages`;
+  pc.textContent = (pages === 1 ? '1 page' : `${pages} pages`) + (fitOne && fitScale < 1 ? ` · ${Math.round(fitScale * 100)}%` : '');
+  const fb = $('#fitBtn');
+  if (fb) fb.classList.toggle('nudge', !fitOne && pages > 1);
+  if (fitOne && pages > 1 && !fitWarned) { fitWarned = true; toast('Still over a page at the smallest size — trim a few bullets'); }
+  if (pages === 1) fitWarned = false;
   pc.classList.toggle('warn', pages > 2);
   pc.title = pages > 2 ? 'Most recruiters prefer 1–2 pages' : 'US Letter pages';
+}
+
+let fitWarned = false;
+function updateFitBtn() {
+  const fb = $('#fitBtn');
+  if (!fb) return;
+  fb.setAttribute('aria-pressed', String(fitOne));
+  fb.textContent = fitOne ? '✓ Fit to 1 page' : 'Fit to 1 page';
+}
+function toggleFit() {
+  fitOne = !fitOne;
+  updateFitBtn();
+  renderPreview(true);
+  saveToStorage();
+  if (fitOne) toast(fitScale < 1 ? `Shrunk to ${Math.round(fitScale * 100)}% to fit one page` : 'Already fits on one page');
 }
 
 function renderAll() {
@@ -1723,6 +1900,7 @@ $('#skillInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.p
 $('#aiSummaryBtn').addEventListener('click', generateSummary);
 $('#downloadBtn').addEventListener('click', downloadPDF);
 $('#printBtn').addEventListener('click', printResume);
+$('#fitBtn').addEventListener('click', toggleFit);
 $('#clearBtn').addEventListener('click', clearAll);
 $('#loadSampleBtn').addEventListener('click', () => loadSampleData(true));
 $('#exportBtn').addEventListener('click', exportJSON);
@@ -1739,6 +1917,20 @@ window.addEventListener('beforeunload', flushSave);
 window.addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 
+/* Keyboard shortcuts: Ctrl/⌘+P print · Ctrl/⌘+S save · Ctrl/⌘+Shift+S download a backup */
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? '⌘' : 'Ctrl';
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p' && !e.shiftKey) { e.preventDefault(); printResume(); }
+  else if (k === 's' && e.shiftKey) { e.preventDefault(); exportJSON(); }
+  else if (k === 's') { e.preventDefault(); flushSave(); toast(`Saved in this browser · ${MOD}+Shift+S downloads a backup`); }
+});
+$('#shortcutHint').innerHTML = `Shortcuts: <span class="kbd">${MOD}+P</span> print · <span class="kbd">${MOD}+S</span> save · <span class="kbd">${MOD}+Shift+S</span> backup`;
+$('#printBtn').title = `Print (${MOD}+P)`;
+$('#exportBtn').title = `Download a backup of your data (${MOD}+Shift+S)`;
+
 if ('ResizeObserver' in window) {
   const ro = new ResizeObserver(() => fitPreview());
   ro.observe($('#previewScroll'));
@@ -1746,7 +1938,7 @@ if ('ResizeObserver' in window) {
 } else {
   window.addEventListener('resize', fitPreview);
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (fitOne ? renderPreview() : fitPreview()));
 
 /* =====================================================
    INIT — load saved data, fall back to your real resume
