@@ -38,6 +38,8 @@
     /* ---------- Minimal reset (replaces the Tailwind Play CDN, which isn't meant for production) ---------- */
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* phones: don't enlarge resume text */
+    #resumePreview, #resumePreview * { -webkit-text-size-adjust: none; text-size-adjust: none; }
     body { font-family: var(--font); -webkit-font-smoothing: antialiased; background: var(--bg); color: var(--ink); }
     #resumePreview { font-family: 'DM Sans', sans-serif; color: #111827; } /* templates keep their own look */
     h1, h2, h3, p, ul { margin: 0; }
@@ -274,6 +276,7 @@
     }
 
     #pageCount {
+      white-space: nowrap;
       font-size: 0.66rem; font-weight: 600;
       color: var(--muted);
       background: var(--bg);
@@ -644,9 +647,9 @@
     <!-- ===================== PREVIEW ===================== -->
     <div class="app-preview">
 
-      <div class="preview-toolbar" style="background: #fff; border-bottom: 1px solid var(--sidebar-border); padding: 0.6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div class="preview-toolbar" style="background: #fff; border-bottom: 1px solid var(--sidebar-border); padding: 0.6rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);">Live Preview</span>
+          <span style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); white-space: nowrap;">Live Preview</span>
           <div id="previewDots" style="display: flex; gap: 4px; align-items: center;"></div>
         </div>
         <div style="display:flex;align-items:center;gap:0.6rem;font-size: 0.7rem;">
@@ -1798,13 +1801,12 @@ function fitPreview() {
   pc.textContent = (pages === 1 ? '1 page' : `${pages} pages`) + (fitOne && fitScale < 1 ? ` · ${Math.round(fitScale * 100)}%` : '');
   const fb = $('#fitBtn');
   if (fb) fb.classList.toggle('nudge', !fitOne && pages > 1);
-  if (fitOne && pages > 1 && !fitWarned) { fitWarned = true; toast('Still over a page at the smallest size — trim a few bullets'); }
-  if (pages === 1) fitWarned = false;
+  lastPages = pages;
   pc.classList.toggle('warn', pages > 2);
   pc.title = pages > 2 ? 'Most recruiters prefer 1–2 pages' : 'US Letter pages';
 }
 
-let fitWarned = false;
+let lastPages = 1;
 function updateFitBtn() {
   const fb = $('#fitBtn');
   if (!fb) return;
@@ -1816,7 +1818,21 @@ function toggleFit() {
   updateFitBtn();
   renderPreview(true);
   saveToStorage();
-  if (fitOne) toast(fitScale < 1 ? `Shrunk to ${Math.round(fitScale * 100)}% to fit one page` : 'Already fits on one page');
+  if (fitOne) toast(lastPages > 1 ? 'Still over a page at the smallest size — trim a few bullets'
+                  : fitScale < 1 ? `Shrunk to ${Math.round(fitScale * 100)}% to fit one page` : 'Already fits on one page');
+}
+
+let refitTimer;
+function scheduleRefit() {
+  if (!fitOne) return;
+  clearTimeout(refitTimer);
+  refitTimer = setTimeout(() => {
+    const root = $('#resumePreview').firstElementChild;
+    if (!root || !hasContent(getFields())) return;
+    const h = root.offsetHeight;
+    // Re-fit if it no longer fits, or if it was shrunk and now has clear room to grow back.
+    if (h > PAGE_H - 2 || (fitScale < 1 && h < PAGE_H - 40)) renderPreview();
+  }, 120);
 }
 
 function renderAll() {
@@ -2002,13 +2018,19 @@ $('#printBtn').title = `Print (${MOD}+P)`;
 $('#exportBtn').title = `Download a backup of your data (${MOD}+Shift+S)`;
 
 if ('ResizeObserver' in window) {
-  const ro = new ResizeObserver(() => fitPreview());
+  const ro = new ResizeObserver(() => { fitPreview(); scheduleRefit(); });
   ro.observe($('#previewScroll'));
   ro.observe($('#resumePreview'));
 } else {
   window.addEventListener('resize', fitPreview);
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => (fitOne ? renderPreview() : fitPreview()));
+if (document.fonts) {
+  if (document.fonts.ready) document.fonts.ready.then(() => (fitOne ? renderPreview() : fitPreview()));
+  // Safari can report "ready" before every font is applied; re-fit as each one actually lands.
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', scheduleRefit);
+}
+window.addEventListener('orientationchange', scheduleRefit);
+window.addEventListener('pageshow', scheduleRefit);
 
 /* =====================================================
    INIT — load saved data, fall back to your real resume
