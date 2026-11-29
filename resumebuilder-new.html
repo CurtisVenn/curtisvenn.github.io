@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
     :root {
@@ -1833,37 +1832,109 @@ function renderAll() {
    ===================================================== */
 const DOWNLOAD_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
 
+/* The two libraries live in this repo (assets/vendor) and load only when you first click Download. */
+const PDF_LIBS = ['assets/vendor/html2canvas-1.4.1.min.js', 'assets/vendor/jspdf-2.5.1.umd.min.js'];
+let pdfLibsReady = null;
+function loadPdfLibs() {
+  if (window.html2canvas && window.jspdf) return Promise.resolve();
+  if (!pdfLibsReady) {
+    pdfLibsReady = Promise.all(PDF_LIBS.map(src => new Promise((ok, fail) => {
+      const el = document.createElement('script');
+      el.src = src; el.onload = ok; el.onerror = () => fail(new Error('Could not load ' + src));
+      document.head.appendChild(el);
+    }))).catch(e => { pdfLibsReady = null; throw e; });
+  }
+  return pdfLibsReady;
+}
+
+/* Where each PDF page should end, in page pixels. Breaks land at PAGE_H unless that would
+   cut through a job/project/education entry (.rb-avoid); then the page ends just above it. */
+function pageBreaks(page, totalH) {
+  const box = page.getBoundingClientRect();
+  const scale = box.width / PAGE_W || 1;
+  const blocks = $$('.rb-avoid', page).map(el => {
+    const r = el.getBoundingClientRect();
+    return [(r.top - box.top) / scale, (r.bottom - box.top) / scale];
+  });
+  const breaks = [];
+  let start = 0;
+  while (totalH - start > PAGE_H + 2) {
+    let cut = start + PAGE_H;
+    const hit = blocks.filter(([t, bt]) => t < cut && bt > cut && t > start + 120);
+    if (hit.length) cut = Math.min(...hit.map(([t]) => t)) - 8;
+    breaks.push(cut);
+    start = cut;
+  }
+  breaks.push(totalH);
+  return breaks;
+}
+
 async function downloadPDF() {
   if (!hasContent(getFields())) { toast('Add some content first'); return; }
-  if (typeof html2pdf === 'undefined') { toast('PDF library didn’t load — use Print / Save as text PDF instead'); return; }
 
   const btn = $('#downloadBtn');
   btn.disabled = true;
   btn.innerHTML = `<span class="spin">⟳</span> Generating…`;
 
   try {
+    await loadPdfLibs();
     renderPreview();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-    const wrapper = document.createElement('div');
-    wrapper.style.cssText = `width:${PAGE_W}px;background:#fff;position:relative;`;
-    wrapper.innerHTML = $('#resumePreview').innerHTML;
+    const page = $('#resumePreview');
+    const totalH = Math.max(PAGE_H, Math.ceil(page.scrollHeight));
+    const breaks = pageBreaks(page, totalH);
+    const SCALE = 2;
 
-    const wm = document.createElement('div');
-    wm.textContent = 'Generated via curtisvenn.com';
-    wm.style.cssText = 'position:absolute;bottom:6px;right:10px;font-size:7pt;color:rgba(0,0,0,0.18);font-family:sans-serif;';
-    wrapper.appendChild(wm);
+    // Photograph a clean copy of the page: true Letter width, no zoom, nothing around it.
+    // This happens inside html2canvas's own copy of the document, so the app layout, scroll
+    // position and screen size can't crop or shift it (the cause of the old half-page bug).
+    const canvas = await html2canvas(page, {
+      scale: SCALE,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      width: PAGE_W, height: totalH,
+      windowWidth: PAGE_W, windowHeight: totalH,
+      scrollX: 0, scrollY: 0, x: 0, y: 0,
+      onclone: doc => {
+        const el = doc.getElementById('resumePreview');
+        doc.body.replaceChildren(el);
+        doc.documentElement.style.cssText = 'margin:0;padding:0;background:#fff;';
+        doc.body.style.cssText = 'margin:0;padding:0;background:#fff;display:block;min-height:0;';
+        el.style.cssText += ';position:relative;top:0;left:0;transform:none;box-shadow:none;border-radius:0;' +
+          `width:${PAGE_W}px;min-height:${PAGE_H}px;opacity:1;margin:0;`;
+      },
+    });
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait', compress: true });
+    const PT_W = pdf.internal.pageSize.getWidth(), PT_H = pdf.internal.pageSize.getHeight();
+    const ptPerPx = PT_W / PAGE_W;
+
+    let from = 0;
+    breaks.forEach((to, i) => {
+      const sliceH = Math.min(PAGE_H, to - from);
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = Math.round(sliceH * SCALE);
+      const ctx = slice.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, Math.round(from * SCALE), canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(slice.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, PT_W, sliceH * ptPerPx, undefined, 'FAST');
+      from = to;
+    });
+    pdf.setPage(breaks.length);
+    pdf.setFontSize(6);
+    pdf.setTextColor(190);
+    pdf.text('Generated via curtisvenn.com', PT_W - 10, PT_H - 6, { align: 'right' });
 
     const name = ($('#inputName').value || 'resume').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') || 'resume';
-    await html2pdf().set({
-      margin: 0,
-      filename: `${name}.pdf`,
-      image: { type: 'jpeg', quality: 0.97 },
-      html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: PAGE_W },
-      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: '.rb-avoid' },
-    }).from(wrapper).save();
-    toast('PDF downloaded');
+    pdf.setProperties({ title: `${$('#inputName').value || 'Resume'} — Resume`, creator: 'curtisvenn.com Resume Builder' });
+    pdf.save(`${name}.pdf`);
+    toast(breaks.length > 1 ? `PDF downloaded (${breaks.length} pages)` : 'PDF downloaded');
   } catch (e) {
     console.error(e);
     toast('Couldn’t generate the PDF — try Print / Save as text PDF');
