@@ -2,931 +2,494 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Curtis Venn | Photography</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curtis Venn — Photos That Sell, Websites &amp; Tools</title>
+  <meta name="description" content="Curtis Venn shoots product, automotive and landscape photography in Salt Lake City for brands that need to sell, and builds websites and free tools like Resume Builder.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <style>
-    /* ─── Variables ─── */
-    :root {
-      --ink:     #0d0d0d;
-      --warm:    #c9a96e;
-      --warm-lt: #e8d9bc;
-      --mid:     #3a3530;
-      --white:   #fdfaf5;
-      --gap:     10px;
+    /* ── Option D: A's sales pitch + B's choose-your-route ── */
+
+    /* Hero */
+    .hero-d { padding: clamp(32px, 5vw, 64px) 0 clamp(36px, 5vw, 56px); }
+    .hero-d .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+    .hero-d h1 { margin: 1rem 0 1.2rem; }
+    .hero-d .lede { margin-bottom: 1.6rem; }
+    .hero-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .uses { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.6rem; align-items: center; }
+    .uses small { color: var(--muted); font-size: 0.8rem; margin-right: 0.3rem; }
+    .hero-collage { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; aspect-ratio: 1 / 0.92; }
+    .hero-collage .ph:first-child { grid-row: 1 / 3; }
+    @media (max-width: 860px) { .hero-d .wrap { grid-template-columns: 1fr; } }
+
+    /* Resume Builder callout, right under the hero */
+    .rb-band { padding-bottom: clamp(40px, 6vw, 72px); }
+    .rb-callout {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 1.2rem; align-items: center;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.2rem 1rem 1rem;
+      text-decoration: none; transition: border-color .2s, transform .2s;
+    }
+    .rb-callout:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .rb-callout img { width: 132px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: 8px; border: 1px solid var(--line); }
+    .rb-callout b { font-family: var(--display); font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; }
+    .rb-callout p { color: var(--muted); font-size: 0.92rem; margin-top: 0.15rem; }
+    @media (max-width: 640px) {
+      .rb-callout { grid-template-columns: 1fr; }
+      .rb-callout img { width: 100%; }
+      .rb-callout .btn { justify-content: center; }
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; font-size: 16px; }
+    /* Route picker */
+    .routes-head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: clamp(20px, 3vw, 32px); }
+    .routes-head p { color: var(--muted); max-width: 40ch; }
+    .paths { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .path {
+      position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+      aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; text-decoration: none; color: #fff; background: var(--ink);
+    }
+    .path img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+    .path::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,18,15,0.8) 0%, rgba(20,18,15,0.05) 58%); }
+    .path:hover img { transform: scale(1.05); }
+    .path .t { position: relative; z-index: 1; padding: 1.1rem; display: grid; gap: 0.15rem; }
+    .path b { font-family: var(--display); font-size: 1.3rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.1; }
+    .path span { font-size: 0.85rem; opacity: 0.88; }
+    .path .go { position: absolute; z-index: 1; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.92); color: var(--ink); display: grid; place-items: center; font-weight: 700; transition: background .15s, color .15s; }
+    .path:hover .go { background: var(--accent); color: #fff; }
+    .path.lead { grid-column: span 2; aspect-ratio: auto; }
+    .path.lead b { font-size: 1.7rem; }
+    @media (max-width: 1000px) { .paths { grid-template-columns: repeat(3, 1fr); } .path.lead { grid-column: span 3; aspect-ratio: 16 / 9; } }
+    @media (max-width: 640px)  { .paths { grid-template-columns: 1fr 1fr; } .path.lead { grid-column: span 2; aspect-ratio: 4 / 3; } .path { aspect-ratio: 4 / 5; } .path:last-child { grid-column: span 2; aspect-ratio: 16 / 9; } }
 
-    body {
-      font-family: 'Outfit', sans-serif;
-      background: var(--ink);
-      color: var(--white);
-      overflow-x: hidden;
-    }
+    /* Chapters */
+    .chapter { padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid var(--line); }
+    .chapter.alt { background: var(--surface); }
+    .chapter-head { display: grid; grid-template-columns: 90px 1.2fr 1fr; gap: clamp(16px, 3vw, 40px); align-items: start; margin-bottom: clamp(24px, 4vw, 40px); }
+    .chapter-num { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); padding-top: 0.6rem; }
+    .chapter-head h2 { margin-bottom: 0.8rem; }
+    .chapter-head p { color: var(--ink-2); max-width: 46ch; }
+    .chapter-side { display: grid; gap: 1rem; }
+    .chapter-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 1rem; border-top: 1px solid var(--line); }
+    @media (max-width: 860px) { .chapter-head { grid-template-columns: 1fr; } .chapter-num { padding: 0; } }
 
-    /* ─── Grain ─── */
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-      opacity: 0.028; pointer-events: none; z-index: 9000;
+    .strip {
+      --inset: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+      display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding: 0 var(--gutter) 14px var(--inset); scroll-padding-left: var(--inset);
+      scrollbar-width: thin; scrollbar-color: var(--line-2) transparent;
     }
+    .strip .ph { flex: 0 0 auto; height: clamp(240px, 32vw, 400px); scroll-snap-align: start; }
+    .strip .ph img { width: auto; height: 100%; }
 
-    /* ─── Navbar ─── */
-    #navbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
-      padding: 1.25rem 2.5rem;
-      display: flex; align-items: center; gap: 2rem;
-      background: rgba(13,13,13,0.93);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(201,169,110,0.1);
-      transition: padding 0.4s;
-    }
-    #navbar.scrolled {
-      padding: 0.9rem 2.5rem;
-    }
+    /* Product: why it pays + featured brand blocks */
+    .pays { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: clamp(36px, 5vw, 56px); }
+    .pays .card { background: var(--bg); }
+    .pays b { display: block; font-family: var(--display); font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 0.3rem; }
+    .pays p { color: var(--muted); font-size: 0.93rem; }
+    @media (max-width: 760px) { .pays { grid-template-columns: 1fr; } }
 
-    /* Logo */
-    .nav-logo {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.4rem; font-weight: 400;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--white); text-decoration: none;
-      flex-shrink: 0;
-    }
-    .nav-logo span { color: var(--warm); }
+    .brand { display: grid; grid-template-columns: 0.85fr 1.4fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+    .brand + .brand { margin-top: clamp(48px, 7vw, 88px); }
+    .brand-copy { position: sticky; top: calc(var(--nav-h) + 24px); }
+    .brand-copy h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0.8rem 0 0.8rem; }
+    .brand-copy p { color: var(--ink-2); margin-bottom: 1.2rem; }
+    .brand-copy .checks { margin-bottom: 1.4rem; }
+    .brand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .brand-grid .ph { aspect-ratio: 4 / 5; }
+    .brand-grid .ph.wide { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+    @media (max-width: 860px) { .brand { grid-template-columns: 1fr; } .brand-copy { position: static; } }
+    .more-label { font-weight: 600; margin: clamp(40px, 6vw, 64px) 0 1rem; }
 
-    /* Centre links */
-    .nav-links {
-      display: flex; gap: 1.8rem; align-items: center;
-      flex: 1;
-    }
-    .nav-links a {
-      font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
-      color: rgba(253,250,245,0.55); text-decoration: none;
-      transition: color 0.25s; position: relative; white-space: nowrap;
-    }
-    .nav-links a::after {
-      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
-      height: 1px; background: var(--warm);
-      transform: scaleX(0); transform-origin: right;
-      transition: transform 0.3s ease;
-    }
-    .nav-links a:hover { color: var(--white); }
-    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
-
-    /* Right cluster: pill buttons + socials */
-    .nav-right {
-      display: flex; align-items: center; gap: 0.75rem;
-      flex-shrink: 0; margin-left: auto;
-    }
-    .nav-btn {
-      font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--warm); text-decoration: none; white-space: nowrap;
-      border: 1px solid rgba(201,169,110,0.3);
-      padding: 0.42rem 0.85rem;
-      transition: background 0.25s, border-color 0.25s, color 0.25s;
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      line-height: 1;
-    }
-    .nav-btn:hover {
-      background: rgba(201,169,110,0.12);
-      border-color: var(--warm);
-      color: var(--warm-lt);
-    }
-    .nav-divider { width: 1px; height: 18px; background: rgba(201,169,110,0.2); flex-shrink: 0; }
-    .nav-social { display: flex; gap: 1rem; align-items: center; }
-    .nav-social a {
-      color: rgba(253,250,245,0.5); font-size: 1rem;
-      transition: color 0.25s; text-decoration: none;
-      display: flex; align-items: center; justify-content: center;
-      width: 28px; height: 28px;
-    }
-    .nav-social a:hover { color: var(--warm); }
-
-    /* Hamburger */
-    .hamburger {
-      display: none; background: none; border: none; cursor: pointer;
-      flex-direction: column; gap: 5px; padding: 4px; flex-shrink: 0;
-    }
-    .hamburger span { display: block; width: 24px; height: 1px; background: var(--white); transition: transform 0.3s, opacity 0.3s; }
-    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-
-    .mobile-menu {
-      display: none; position: fixed; inset: 0;
-      background: rgba(13,13,13,0.97); z-index: 490;
-      flex-direction: column; align-items: center; justify-content: center; gap: 2.2rem;
-    }
-    .mobile-menu.open { display: flex; }
-    .mobile-menu a {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 2.4rem; font-weight: 300;
-      color: var(--white); text-decoration: none;
-      letter-spacing: 0.04em; transition: color 0.25s;
-    }
-    .mobile-menu a:hover { color: var(--warm); }
-    .mobile-social {
-      display: flex; gap: 2rem; margin-top: 0.5rem;
-    }
-    .mobile-social a {
-      font-size: 1.4rem !important;
-      color: rgba(253,250,245,0.5) !important;
-      font-family: inherit !important;
-    }
-    .mobile-social a:hover { color: var(--warm) !important; }
-
-    /* ─── Hero ─── */
-    .hero {
-      position: relative; height: 100vh; min-height: 600px;
-      display: flex; align-items: flex-end; overflow: hidden;
-    }
-    .hero-bg {
-      position: absolute; inset: 0;
-      background-image: url('landscapeimage/DSC05351.jpg');
-      background-size: cover; background-position: center;
-      transform: scale(1.06);
-      transition: transform 8s ease;
-    }
-    .hero-bg.loaded { transform: scale(1); }
-    .hero-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(
-        to top,
-        rgba(13,13,13,0.94) 0%,
-        rgba(13,13,13,0.3) 50%,
-        rgba(13,13,13,0.1) 100%
-      );
-    }
-    .hero-content {
-      position: relative; z-index: 2;
-      padding: 0 3rem 5rem; width: 100%;
-      display: flex; align-items: flex-end; justify-content: space-between;
-    }
-    .hero-eyebrow {
-      font-size: 0.62rem; letter-spacing: 0.28em; text-transform: uppercase;
-      color: var(--warm); display: flex; align-items: center; gap: 0.75rem;
-      margin-bottom: 1.2rem;
-      opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
-    }
-    .hero-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--warm); }
-    .hero h1 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(3.5rem, 10vw, 8rem); font-weight: 300;
-      line-height: 1; letter-spacing: -0.02em;
-      opacity: 0; animation: fadeUp 1s 0.5s forwards;
-      margin-bottom: 1.5rem;
-    }
-    .hero h1 em { font-style: italic; color: var(--warm-lt); }
-    .hero-sub {
-      font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: rgba(253,250,245,0.45);
-      opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
-      margin-bottom: 2.5rem;
-    }
-    .hero-cta {
-      display: inline-flex; align-items: center; gap: 0.75rem;
-      font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--white); text-decoration: none;
-      border: 1px solid rgba(253,250,245,0.28);
-      padding: 0.9rem 2rem;
-      transition: border-color 0.3s, background 0.3s;
-      opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
-    }
-    .hero-cta:hover { border-color: var(--warm); background: rgba(201,169,110,0.07); }
-    .hero-cta i { font-size: 0.65rem; transition: transform 0.3s; }
-    .hero-cta:hover i { transform: translateX(4px); }
-    .hero-right {
-      display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem;
-      opacity: 0; animation: fadeLeft 0.8s 1.1s forwards;
-    }
-    .hero-stat { text-align: right; }
-    .hero-stat strong {
-      display: block;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 2rem; font-weight: 300; line-height: 1; color: var(--warm);
-    }
-    .hero-stat span { font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(253,250,245,0.35); }
-    .hero-stat-div { width: 1px; height: 28px; background: rgba(201,169,110,0.2); align-self: flex-end; }
-    .scroll-cue {
-      position: absolute; bottom: 2rem; left: 50%;
-      transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-      opacity: 0; animation: fadeIn 0.8s 1.6s forwards;
-    }
-    .scroll-cue span { font-size: 0.52rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(253,250,245,0.3); }
-    .scroll-line {
-      width: 1px; height: 40px;
-      background: linear-gradient(to bottom, transparent, var(--warm));
-      animation: scrollPulse 2.2s 2s infinite;
-    }
-
-    /* ─── Intro Band ─── */
-    .intro-band {
-      background: var(--mid);
-      border-top: 1px solid rgba(201,169,110,0.1);
-      border-bottom: 1px solid rgba(201,169,110,0.1);
-      padding: 5rem 3rem;
-    }
-    .intro-inner { max-width: 860px; margin: 0 auto; text-align: center; }
-    .intro-inner p {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(1.2rem, 2.4vw, 1.75rem);
-      font-weight: 300; line-height: 1.75;
-      color: var(--warm-lt); letter-spacing: 0.01em;
-    }
-    .intro-inner p em { font-style: italic; color: var(--warm); }
-
-    /* ─── Section skeleton ─── */
-    .portfolio-section { padding: 6rem 3rem; }
-    .portfolio-section.bg-alt { background: #0f0e0c; }
-
-    .section-header {
-      display: flex; align-items: baseline; gap: 1.5rem;
-      margin-bottom: 3.5rem; max-width: 1400px; margin-inline: auto;
-      margin-bottom: 3.5rem;
-    }
-    .section-label {
-      font-size: 0.62rem; letter-spacing: 0.24em;
-      text-transform: uppercase; color: var(--warm); white-space: nowrap;
-    }
-    .section-label-line {
-      flex: 1; height: 1px;
-      background: linear-gradient(to right, rgba(201,169,110,0.35), transparent);
-    }
-    .section-num {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 0.9rem; font-style: italic;
-      color: rgba(253,250,245,0.18); white-space: nowrap;
-    }
-    .section-count {
-      font-size: 0.58rem; letter-spacing: 0.16em;
-      text-transform: uppercase; color: rgba(253,250,245,0.2);
-    }
-
-    /* ─── Gallery Grid ─── */
-    .gallery-wrap { max-width: 1400px; margin: 0 auto; }
-
-    .gallery-grid {
-      display: grid;
-      gap: var(--gap);
-      grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: 320px;
-    }
-    .gallery-grid .span-2 { grid-column: span 2; }
-    .gallery-grid .span-3 { grid-column: span 3; }
-    .gallery-grid .tall   { grid-row: span 2; }
-
-    .gallery-item {
-      position: relative; overflow: hidden;
-      background: #1a1814; /* placeholder colour while loading */
-    }
-    .gallery-item img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.5s;
-      filter: brightness(0.85);
-    }
-    .gallery-item:hover img { transform: scale(1.06); filter: brightness(1); }
-    .gallery-item::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(13,13,13,0.5) 0%, transparent 55%);
-      opacity: 0; transition: opacity 0.4s;
-    }
-    .gallery-item:hover::after { opacity: 1; }
-
-    /* expand button */
-    .gallery-expand-btn {
-      position: absolute; top: 0.9rem; right: 0.9rem;
-      width: 34px; height: 34px;
-      background: rgba(13,13,13,0.65); backdrop-filter: blur(6px);
-      border: 1px solid rgba(201,169,110,0.25);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--warm); font-size: 0.65rem;
-      opacity: 0; z-index: 3; cursor: pointer;
-      transition: opacity 0.3s, background 0.25s;
-    }
-    .gallery-item:hover .gallery-expand-btn { opacity: 1; }
-    .gallery-expand-btn:hover { background: rgba(201,169,110,0.18); }
-
-    /* label overlay */
-    .gallery-item-label {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      padding: 1.2rem 1.2rem 1rem;
-      transform: translateY(8px); opacity: 0; z-index: 2;
-      transition: transform 0.35s, opacity 0.35s;
-    }
-    .gallery-item:hover .gallery-item-label { transform: translateY(0); opacity: 1; }
-    .gallery-item-label span {
-      font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
-      color: var(--warm); display: flex; align-items: center; gap: 0.5rem;
-    }
-    .gallery-item-label span::before { content: ''; display: inline-block; width: 18px; height: 1px; background: var(--warm); }
-
-    /* broken image fallback */
-    .gallery-item img.broken {
-      opacity: 0;
-    }
-    .gallery-item .img-fallback {
-      display: none;
-      position: absolute; inset: 0;
-      align-items: center; justify-content: center;
-      background: #1c1916;
-      color: rgba(201,169,110,0.2);
-      font-size: 1.8rem;
-    }
-    .gallery-item img.broken ~ .img-fallback { display: flex; }
-
-    /* ─── Services ─── */
-    .services-band {
-      background: #f5f0e8; color: var(--ink);
-      padding: 6rem 3rem;
-    }
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 2px; max-width: 1200px; margin: 0 auto;
-    }
-    .service-card {
-      background: white; padding: 2.5rem 2rem;
-      position: relative; overflow: hidden;
-      transition: background 0.3s;
-    }
-    .service-card:hover { background: var(--ink); }
-    .service-card:hover .service-title { color: var(--warm); }
-    .service-card:hover .service-desc { color: rgba(253,250,245,0.55); }
-    .service-card:hover .service-bg-num { color: rgba(201,169,110,0.08); }
-    .service-bg-num {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 5rem; font-weight: 300; line-height: 1;
-      color: rgba(13,13,13,0.05);
-      position: absolute; top: 0.5rem; right: 1.2rem;
-      transition: color 0.3s; user-select: none; pointer-events: none;
-    }
-    .service-icon { font-size: 1.1rem; color: var(--warm); margin-bottom: 1.2rem; }
-    .service-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.4rem; font-weight: 400; margin-bottom: 0.7rem;
-      transition: color 0.3s;
-    }
-    .service-desc { font-size: 0.77rem; line-height: 1.75; color: #6b6560; transition: color 0.3s; }
-
-    /* ─── Contact ─── */
-    .contact-section { background: var(--ink); text-align: center; padding: 7rem 3rem; }
-    .contact-inner { max-width: 680px; margin: 0 auto; }
-    .contact-eyebrow {
-      font-size: 0.6rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--warm);
-      display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 1.5rem;
-    }
-    .contact-eyebrow::before, .contact-eyebrow::after { content: ''; display: block; width: 36px; height: 1px; background: var(--warm); }
-    .contact-inner h2 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 300;
-      letter-spacing: 0.01em; margin-bottom: 1.2rem;
-    }
-    .contact-inner p { font-size: 0.82rem; line-height: 1.85; color: rgba(253,250,245,0.45); margin-bottom: 3rem; }
-    .contact-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 0.6rem;
-      background: var(--warm); color: var(--ink);
-      padding: 1rem 2.4rem; font-size: 0.68rem; letter-spacing: 0.16em;
-      text-transform: uppercase; text-decoration: none; font-weight: 500;
-      transition: background 0.3s, transform 0.2s;
-    }
-    .btn-primary:hover { background: var(--warm-lt); transform: translateY(-2px); }
-    .btn-ghost {
-      display: inline-flex; align-items: center; gap: 0.6rem;
-      border: 1px solid rgba(253,250,245,0.2); color: rgba(253,250,245,0.7);
-      padding: 1rem 2.4rem; font-size: 0.68rem; letter-spacing: 0.16em;
-      text-transform: uppercase; text-decoration: none;
-      transition: border-color 0.3s, color 0.3s, transform 0.2s;
-    }
-    .btn-ghost:hover { border-color: var(--warm); color: var(--white); transform: translateY(-2px); }
-
-    /* ─── Footer ─── */
-    footer {
-      background: #060606;
-      border-top: 1px solid rgba(201,169,110,0.08);
-      padding: 2.5rem 3rem;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
-    }
-    .footer-logo {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.15rem; letter-spacing: 0.1em;
-      color: rgba(253,250,245,0.45); text-transform: uppercase;
-    }
-    .footer-logo span { color: var(--warm); }
-    .footer-copy { font-size: 0.62rem; letter-spacing: 0.1em; color: rgba(253,250,245,0.18); }
-    .footer-right { display: flex; align-items: center; gap: 1.5rem; }
-    .footer-social { display: flex; gap: 1.2rem; }
-    .footer-social a { color: rgba(253,250,245,0.28); font-size: 0.85rem; transition: color 0.25s; text-decoration: none; }
-    .footer-social a:hover { color: var(--warm); }
-    .footer-nav { display: flex; gap: 1.5rem; }
-    .footer-nav a {
-      font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
-      color: rgba(253,250,245,0.25); text-decoration: none; transition: color 0.25s;
-    }
-    .footer-nav a:hover { color: var(--warm); }
-
-    /* ─── Modal ─── */
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 800;
-      background: rgba(7,7,7,0.97); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none; transition: opacity 0.4s;
-    }
-    .modal-overlay.open { opacity: 1; pointer-events: all; }
-    .modal-close {
-      position: absolute; top: 1.5rem; right: 2rem;
-      background: none; border: none; color: var(--warm);
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.4rem; font-weight: 300;
-      letter-spacing: 0.1em; cursor: pointer;
-      opacity: 0.65; transition: opacity 0.25s;
-      display: flex; align-items: center; gap: 0.5rem;
-    }
-    .modal-close span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.2em; }
-    .modal-close:hover { opacity: 1; }
-    .modal-img {
-      max-width: 88vw; max-height: 86vh;
-      border: 1px solid rgba(201,169,110,0.1);
-      box-shadow: 0 40px 100px rgba(0,0,0,0.9);
-      object-fit: contain;
-      transform: scale(0.96);
-      transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.2s;
-    }
-    .modal-overlay.open .modal-img { transform: scale(1); }
-    .modal-nav {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      background: none; border: 1px solid rgba(201,169,110,0.2);
-      color: var(--warm); width: 48px; height: 48px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 0.95rem;
-      transition: background 0.25s, border-color 0.25s;
-    }
-    .modal-nav:hover { background: rgba(201,169,110,0.1); border-color: var(--warm); }
-    .modal-nav.prev { left: 2rem; }
-    .modal-nav.next { right: 2rem; }
-    .modal-counter {
-      position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
-      font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
-      color: rgba(253,250,245,0.3);
-    }
-
-    /* ─── Reveal ─── */
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; }
-    .reveal.in-view { opacity: 1; transform: translateY(0); }
-    .reveal-d1 { transition-delay: 0.1s; }
-    .reveal-d2 { transition-delay: 0.2s; }
-    .reveal-d3 { transition-delay: 0.3s; }
-    .reveal-d4 { transition-delay: 0.4s; }
-
-    /* ─── Keyframes ─── */
-    @keyframes fadeUp   { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes fadeLeft { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
-    @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
-    @keyframes scrollPulse {
-      0%,100% { opacity:0.4; transform:scaleY(1); transform-origin:top; }
-      50%      { opacity:1;   transform:scaleY(1.3); }
-    }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 1024px) {
-      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
-      .gallery-grid .span-3 { grid-column: span 3; }
-      .gallery-grid .span-2 { grid-column: span 2; }
-    }
-    @media (max-width: 768px) {
-      #navbar { padding: 1rem 1.25rem; }
-      #navbar.scrolled { padding: 0.8rem 1.25rem; }
-      .nav-links, .nav-right { display: none !important; }
-      .hamburger { display: flex; }
-      .portfolio-section { padding: 4rem 1.25rem; }
-      .hero-content { padding: 0 1.5rem 4rem; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
-      .hero-right { flex-direction: row; flex-wrap: wrap; gap: 1rem; }
-      .hero-stat-div { width: 20px; height: 1px; align-self: center; }
-      footer { flex-direction: column; align-items: center; text-align: center; }
-      .footer-right { flex-direction: column; gap: 1rem; align-items: center; }
-      .contact-btns { flex-direction: column; align-items: center; }
-      .modal-nav { display: none; }
-      /* mobile scroll gallery */
-      .gallery-grid {
-        display: flex; overflow-x: auto; gap: 0.6rem;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 0.5rem;
-      }
-      .gallery-grid::-webkit-scrollbar { display: none; }
-      .gallery-grid .gallery-item {
-        flex: 0 0 260px; height: 340px;
-        scroll-snap-align: start;
-        grid-column: unset !important; grid-row: unset !important;
-      }
-    }
+    /* Tools I've built */
+    .tools { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto; gap: 14px; }
+    .tool { text-decoration: none; padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
+    .tool:hover { transform: translateY(-3px); border-color: var(--line-2); }
+    .tool img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); }
+    .tool .body { padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: 0.5rem; }
+    .tool p { color: var(--muted); font-size: 0.93rem; }
+    .tool.star { grid-row: span 2; border-color: var(--accent); box-shadow: 0 18px 50px -28px rgba(185,83,44,0.55); }
+    .tool.star img { aspect-ratio: 16 / 9.4; }
+    .tool.star h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+    .tool.star .body { padding: 1.4rem 1.5rem 1.6rem; gap: 0.7rem; }
+    .tool.star .checks { margin: 0.2rem 0 0.4rem; grid-template-columns: 1fr 1fr; }
+    .tool-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tool-row .tool img { aspect-ratio: 16 / 11; }
+    @media (max-width: 900px) { .tools { grid-template-columns: 1fr; } .tool.star { grid-row: auto; } }
+    @media (max-width: 520px) { .tool-row { grid-template-columns: 1fr; } .tool.star .checks { grid-template-columns: 1fr; } }
+    /* About */
+    .about { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+    .about-photo { aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: var(--bg-2); }
+    .about-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .about h2 { margin: 0.8rem 0 1.2rem; }
+    .about p { color: var(--ink-2); margin-bottom: 1rem; max-width: 56ch; }
+    .about .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.4rem; }
+    @media (max-width: 800px) { .about { grid-template-columns: 1fr; } .about-photo { max-width: 420px; } }
   </style>
 </head>
 <body>
 
-  <!-- ─── Navbar ─── -->
-  <nav id="navbar">
-    <a href="#home" class="nav-logo">Curtis <span>Venn</span></a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top">Curtis Venn<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#routes">Photography</a></li>
+      <li><a href="resumebuilder.html">Resume Builder</a></li>
+      <li><a href="frame.html">Frame</a></li>
+      <li><a href="AI-portfolio.html">Apps &amp; AI</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a class="btn btn-primary btn-sm" href="#contact">Get a quote</a></li>
+    </ul>
+    <a class="nav-ig" href="https://www.instagram.com/curtis_venn/" target="_blank" rel="noopener" aria-label="Instagram @curtis_venn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>@curtis_venn</span></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+</header>
 
-    <div class="nav-links">
-      <a href="#portraits">Portraits</a>
-      <a href="#landscapes">Landscapes</a>
-      <a href="#vehicles">Vehicles</a>
-      <a href="#product">Product</a>
-      <a href="pricing.html">Pricing</a>
-      <a href="AI-portfolio.html">AI-Portfolio</a>
-      <a href="#contact">Contact</a>
+<main id="top">
+  <!-- Hero: the sales pitch -->
+  <section class="hero-d">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Salt Lake City, Utah</div>
+        <h1>Photos that help <span class="hl">sell the thing.</span></h1>
+        <p class="lede">I'm Curtis. I shoot products, vehicles and Utah landscapes for brands and businesses that need their listings, ads and storefronts to do some selling. I also build websites and free tools.</p>
+        <div class="hero-actions">
+          <a class="btn btn-dark" href="#routes">Find what you need</a>
+          <a class="btn btn-ghost" href="pricing.html">Prices</a>
+        </div>
+        <div class="uses">
+          <small>Made for</small>
+          <span class="pill">Shop listings</span><span class="pill">Ads</span><span class="pill">Social</span><span class="pill">Websites</span><span class="pill">Print</span>
+        </div>
+      </div>
+      <div class="hero-collage">
+        <figure class="ph" data-cat="product"><img src="img/product/anymaka-patio.jpg" data-full="img/product/anymaka-patio.jpg" alt="Reading in an Anymaka hammock on a garden patio" decoding="async"><figcaption>Anymaka</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/dsc4208.jpg" data-full="img/auto/dsc4208.jpg" alt="Red sports car with white stripes under a neon sign" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/anymaka-mountain.jpg" data-full="img/product/anymaka-mountain.jpg" alt="Orange Anymaka hammock on its stand overlooking a mountain valley" decoding="async"><figcaption>Anymaka</figcaption></figure>
+      </div>
     </div>
+  </section>
 
-    <div class="nav-right">
-      <a href="frame.html" class="nav-btn">
-        <i class="fas fa-crop-alt"></i> Frame
+  <!-- Resume Builder plug, right where work connections land -->
+  <section class="rb-band">
+    <div class="wrap">
+      <a class="rb-callout" href="resumebuilder.html">
+        <img src="img/ai/resume.jpg" alt="" loading="lazy">
+        <div>
+          <span class="pill pill-accent">Free tool · I use it constantly</span>
+          <div style="margin-top:.45rem"><b>Resume Builder</b></div>
+          <p>Ten templates, live preview and a clean PDF in minutes. Private: nothing leaves your browser.</p>
+        </div>
+        <span class="btn btn-primary">Build your resume →</span>
       </a>
-      <a href="resumebuilder.html" class="nav-btn">
-        <i class="fas fa-file-alt"></i> Resume Builder
-      </a>
-      <div class="nav-divider"></div>
-      <div class="nav-social">
-        <a href="https://www.instagram.com/curtis_venn/" target="_blank" aria-label="Instagram">
-          <i class="fab fa-instagram"></i>
+    </div>
+  </section>
+
+  <!-- Choose your route -->
+  <section class="section-tight" id="routes" style="padding-top:0">
+    <div class="wrap">
+      <div class="routes-head">
+        <div>
+          <div class="eyebrow">Choose your route</div>
+          <h2>What do you need?</h2>
+        </div>
+        <p>Each one shows the work, what you get and what it costs.</p>
+      </div>
+      <div class="paths">
+        <a class="path lead" href="#product"><img src="img/product/thumb/anymaka-mountain.jpg" alt=""><span class="go">↓</span><div class="t"><b>Product photos that sell</b><span>Listings, ads and social · from $299</span></div></a>
+        <a class="path" href="#automotive"><img src="img/auto/thumb/dsc4208.jpg" alt=""><span class="go">↓</span><div class="t"><b>Automotive</b><span>from $149</span></div></a>
+        <a class="path" href="#landscape"><img src="img/landscape/thumb/dsc02742.jpg" alt=""><span class="go">↓</span><div class="t"><b>Landscape</b><span>from $75</span></div></a>
+        <a class="path" href="#tools"><img src="img/ai/frame.jpg" alt="" style="object-position:left top"><span class="go">↓</span><div class="t"><b>Websites &amp; tools</b><span>from $400</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 Product -->
+  <section class="chapter alt" id="product">
+    <div class="wrap chapter-head">
+      <div class="chapter-num">01 / 04</div>
+      <div>
+        <h2>Product photos that sell</h2>
+        <p>Your photos are the first thing a buyer judges. I shoot clean listing shots that look trustworthy, and lifestyle shots that show why someone would want the thing.</p>
+      </div>
+      <div class="chapter-side">
+        <ul class="checks">
+          <li>White, on-card or styled backgrounds</li>
+          <li>Lifestyle shots on location</li>
+          <li>Edited and sized for your shop, ads and socials</li>
+        </ul>
+        <div class="chapter-cta">
+          <span class="price-from"><small>from</small>$299</span>
+          <a class="btn btn-dark btn-sm" href="#contact" data-mail="Product shoot">Quote a product shoot</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="pays">
+        <div class="card reveal"><b>Look like the real deal</b><p>Sharp, well-lit listing photos make a small brand look as trustworthy as a big one.</p></div>
+        <div class="card reveal"><b>Show it in use</b><p>Lifestyle shots answer "what would this look like on me?" before the buyer has to ask.</p></div>
+        <div class="card reveal"><b>One shoot, every channel</b><p>Shop listings, ads, socials and your website, all from the same day.</p></div>
+      </div>
+
+      <div class="brand">
+        <div class="brand-copy reveal">
+          <span class="pill pill-accent">Featured brand</span>
+          <h3>Anymaka hammock stands</h3>
+          <p>A hammock that brings its own trees. The job was to show it working anywhere: a mountain overlook, a backyard, a deck at sunset, even the office lounge, with real people actually using it.</p>
+          <ul class="checks">
+            <li>Lifestyle shots across indoor and outdoor settings</li>
+            <li>Solo and two-person use</li>
+            <li>Wide hero shots and crops for listings and social</li>
+          </ul>
+        </div>
+        <div class="brand-grid">
+          <figure class="ph wide" data-cat="product"><img src="img/product/thumb/anymaka-mountain.jpg" data-full="img/product/anymaka-mountain.jpg" alt="Orange Anymaka hammock on its stand overlooking a mountain valley" loading="lazy" decoding="async"><figcaption>Anymaka</figcaption></figure>
+          <figure class="ph" data-cat="product"><img src="img/product/thumb/anymaka-patio.jpg" data-full="img/product/anymaka-patio.jpg" alt="Reading in an Anymaka hammock on a garden patio" loading="lazy" decoding="async"><figcaption>Anymaka</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/anymaka-office.jpg" data-full="img/product/anymaka-office.jpg" alt="Kicking back in an Anymaka hammock in an office lounge" loading="lazy" decoding="async"><figcaption>Anymaka</figcaption></figure>
+          <figure class="ph wide" data-cat="product"><img src="img/product/thumb/anymaka-duo.jpg" data-full="img/product/anymaka-duo.jpg" alt="Two people sharing an Anymaka hammock in a backyard" loading="lazy" decoding="async"><figcaption>Anymaka</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="brand">
+        <div class="brand-copy reveal">
+          <span class="pill pill-accent">Featured brand</span>
+          <h3>Modern Piggy hair bows</h3>
+          <p>Two looks for one product line: clean on-card shots for the shop listing, and lifestyle shots that show the bows actually being worn.</p>
+          <ul class="checks">
+            <li>On-card product shots</li>
+            <li>Lifestyle shots, outdoors and poolside</li>
+            <li>Crops sized for the shop and social</li>
+          </ul>
+        </div>
+        <div class="brand-grid">
+          <figure class="ph wide" data-cat="product"><img src="img/product/thumb/dsc07513.jpg" data-full="img/product/dsc07513.jpg" alt="Two yellow bows worn by the pool" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+          <figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07966.jpg" data-full="img/product/dsc07966.jpg" alt="Gingham hair bow on a Modern Piggy card" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc08107.jpg" data-full="img/product/dsc08107.jpg" alt="Snap clips on a Modern Piggy card against weathered wood" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+          <figure class="ph wide" data-cat="product"><img src="img/product/thumb/dsc07514.jpg" data-full="img/product/dsc07514.jpg" alt="Matching bows on two kids sitting poolside" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap"><div class="more-label">More product work</div></div>
+    <div class="strip">
+      <figure class="ph" data-cat="product"><img src="img/product/thumb/anymaka-deck.jpg" data-full="img/product/anymaka-deck.jpg" alt="Reading in an Anymaka hammock on a deck at sunset" loading="lazy" decoding="async"><figcaption>Anymaka</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/anymaka-framed.jpg" data-full="img/product/anymaka-framed.jpg" alt="Anymaka hammock framed through a doorway on a patio" loading="lazy" decoding="async"><figcaption>Anymaka</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc07819.jpg" data-full="img/product/dsc07819.jpg" alt="Red floral bow next to a twisted rope" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+<figure class="ph" data-cat="product"><img src="img/product/thumb/dsc02904.jpg" data-full="img/product/dsc02904.jpg" alt="Backpack lit in warm orange light" loading="lazy" decoding="async"><figcaption>Product</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 02 Automotive -->
+  <section class="chapter" id="automotive">
+    <div class="wrap chapter-head">
+      <div class="chapter-num">02 / 04</div>
+      <div>
+        <h2>Automotive</h2>
+        <p>Listing sets that help a car sell faster, and showcase sets for builds, shops and dealers. In the garage or out on the red rock.</p>
+      </div>
+      <div class="chapter-side">
+        <ul class="checks">
+          <li>Listing sets: exterior, interior, details</li>
+          <li>Showcase sets in the shop or on location</li>
+          <li>Multi-vehicle days for dealers and shops</li>
+        </ul>
+        <div class="chapter-cta">
+          <span class="price-from"><small>from</small>$149</span>
+          <a class="btn btn-dark btn-sm" href="#contact" data-mail="Automotive shoot">Quote a car shoot</a>
+        </div>
+      </div>
+    </div>
+    <div class="strip">
+      <figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc4208.jpg" data-full="img/auto/dsc4208.jpg" alt="Red sports car with white stripes under a neon sign" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image77.jpg" data-full="img/auto/image77.jpg" alt="White pickup on red rock under a deep blue sky" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc4174.jpg" data-full="img/auto/dsc4174.jpg" alt="Yellow classic muscle car in a showroom garage" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image117.jpg" data-full="img/auto/image117.jpg" alt="Silhouette of a person and truck on a hill at sunrise" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc4161.jpg" data-full="img/auto/dsc4161.jpg" alt="Sedan with the hood up on a dyno" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image85.jpg" data-full="img/auto/image85.jpg" alt="Truck dwarfed by red canyon walls" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/image124.jpg" data-full="img/auto/image124.jpg" alt="Pickup parked on a desert ridge" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+<figure class="ph" data-cat="auto"><img src="img/auto/thumb/dsc04556.jpg" data-full="img/auto/dsc04556.jpg" alt="Small Japanese van with a loaded roof box" loading="lazy" decoding="async"><figcaption>Automotive</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 03 Landscape -->
+  <section class="chapter alt" id="landscape">
+    <div class="wrap chapter-head">
+      <div class="chapter-num">03 / 04</div>
+      <div>
+        <h2>Landscape</h2>
+        <p>Southern Utah from the ground and the air. License an existing photo for your website, office or print, or book a custom shoot.</p>
+      </div>
+      <div class="chapter-side">
+        <ul class="checks">
+          <li>Licensing for web, print and editorial</li>
+          <li>Drone shots</li>
+          <li>Custom location days across Utah</li>
+        </ul>
+        <div class="chapter-cta">
+          <span class="price-from"><small>from</small>$75</span>
+          <a class="btn btn-dark btn-sm" href="#contact" data-mail="Landscape licensing">Ask about a photo</a>
+        </div>
+      </div>
+    </div>
+    <div class="strip">
+      <figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dji_0590.jpg" data-full="img/landscape/dji_0590.jpg" alt="Badlands from the air" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc02742.jpg" data-full="img/landscape/dsc02742.jpg" alt="Butte glowing at last light" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc02858.jpg" data-full="img/landscape/dsc02858.jpg" alt="Glowing slot canyon" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05165.jpg" data-full="img/landscape/dsc05165.jpg" alt="Road toward a striped sandstone mesa" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dji_0595-2.jpg" data-full="img/landscape/dji_0595-2.jpg" alt="Lone spire in grey badlands, from the air" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05194.jpg" data-full="img/landscape/dsc05194.jpg" alt="Peak above a green river valley" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc02619.jpg" data-full="img/landscape/dsc02619.jpg" alt="River bends reflecting a sunset" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05351.jpg" data-full="img/landscape/dsc05351.jpg" alt="Cottonwoods and a bench below a peak" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05170.jpg" data-full="img/landscape/dsc05170.jpg" alt="Red cliffs framed by a tunnel mouth" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc02601.jpg" data-full="img/landscape/dsc02601.jpg" alt="Autumn colour across a mountain valley" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+<figure class="ph" data-cat="landscape"><img src="img/landscape/thumb/dsc05291.jpg" data-full="img/landscape/dsc05291.jpg" alt="Still pools and boulders below canyon peaks" loading="lazy" decoding="async"><figcaption>Landscape</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 04 Websites & tools -->
+  <section class="chapter" id="tools">
+    <div class="wrap chapter-head">
+      <div class="chapter-num">04 / 04</div>
+      <div>
+        <h2>Websites &amp; tools</h2>
+        <p>I build fast, simple websites for small businesses, and I use AI to build my own tools. If you need photos and somewhere to put them, I can do both.</p>
+      </div>
+      <div class="chapter-side">
+        <ul class="checks">
+          <li>One-page sites up to full custom builds</li>
+          <li>Your photos shot and used on the site</li>
+          <li>Mobile-friendly and quick to load</li>
+        </ul>
+        <div class="chapter-cta">
+          <span class="price-from"><small>from</small>$400</span>
+          <a class="btn btn-dark btn-sm" href="AI-portfolio.html">See everything I've built</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="tools">
+        <a class="card tool star reveal" href="resumebuilder.html">
+          <img src="img/ai/resume.jpg" alt="Resume Builder with the form on the left and a live resume preview on the right" loading="lazy">
+          <div class="body">
+            <span class="pill pill-accent">Free · Most used</span>
+            <h3>Resume Builder</h3>
+            <p>The tool I'm proudest of and use all the time. Fill in the form, watch the resume build itself, export a PDF.</p>
+            <ul class="checks">
+              <li>10 templates</li>
+              <li>Live preview</li>
+              <li>PDF export</li>
+              <li>Private: stays in your browser</li>
+            </ul>
+            <span class="btn btn-primary" style="justify-self:start">Build your resume →</span>
+          </div>
         </a>
-        <a href="https://www.linkedin.com/in/curtis-venn" target="_blank" aria-label="LinkedIn">
-          <i class="fab fa-linkedin"></i>
+        <a class="card tool reveal" href="frame.html">
+          <img src="img/ai/frame.jpg" alt="Frame with a Kodak Portra 400 border on a desert photo" loading="lazy">
+          <div class="body">
+            <span class="pill">Free · Browser tool</span>
+            <h3>Frame</h3>
+            <p>Real film-stock borders, sprocket holes and light burns for any photo, right in the browser.</p>
+          </div>
         </a>
-      </div>
-    </div>
-
-    <button class="hamburger" id="hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <!-- Mobile Menu -->
-  <div class="mobile-menu" id="mobileMenu">
-    <a href="#portraits"         class="ml">Portraits</a>
-    <a href="#landscapes"        class="ml">Landscapes</a>
-    <a href="#vehicles"          class="ml">Vehicles</a>
-    <a href="#product"           class="ml">Product</a>
-    <a href="pricing.html"       class="ml">Pricing</a>
-    <a href="frame.html"         class="ml">Frame</a>
-    <a href="resumebuilder.html" class="ml">Resume Builder</a>
-    <a href="#contact"           class="ml">Contact</a>
-    <div class="mobile-social">
-      <a href="https://www.instagram.com/curtis_venn/" target="_blank"><i class="fab fa-instagram"></i></a>
-      <a href="https://www.linkedin.com/in/curtis-venn" target="_blank"><i class="fab fa-linkedin"></i></a>
-    </div>
-  </div>
-
-  <!-- ─── Hero ─── -->
-  <section id="home" class="hero">
-    <div class="hero-bg" id="heroBg"></div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <div class="hero-left">
-        <div class="hero-eyebrow">Salt Lake City, Utah</div>
-        <h1>Curtis<br><em>Venn</em></h1>
-        <p class="hero-sub">Photography &nbsp;·&nbsp; Portraits &nbsp;·&nbsp; Landscapes &nbsp;·&nbsp; Vehicles</p>
-        <a href="#contact" class="hero-cta">Book a Session <i class="fas fa-arrow-right"></i></a>
-      </div>
-      <div class="hero-right">
-        <div class="hero-stat"><strong>4+</strong><span>Years Shooting</span></div>
-        <div class="hero-stat-div"></div>
-        <div class="hero-stat"><strong>49</strong><span>Photos Here</span></div>
-        <div class="hero-stat-div"></div>
-        <div class="hero-stat"><strong>4</strong><span>Specialisms</span></div>
-      </div>
-    </div>
-    <div class="scroll-cue">
-      <div class="scroll-line"></div>
-      <span>Scroll</span>
-    </div>
-  </section>
-
-  <!-- ─── Intro Band ─── -->
-  <div class="intro-band">
-    <div class="intro-inner reveal">
-      <p>"I capture the <em>moments between moments</em> — the authentic light, the unguarded expression, the scene that tells your story at a glance."</p>
-    </div>
-  </div>
-
-  <!-- ─── Portraits (18 images) ─── -->
-  <section id="portraits" class="portfolio-section">
-    <div class="gallery-wrap">
-      <div class="section-header reveal">
-        <span class="section-label">Portraits</span>
-        <div class="section-label-line"></div>
-        <span class="section-count">18 images</span>
-        <span class="section-num">01</span>
-      </div>
-      <div class="gallery-grid" id="portraitsGrid">
-        <!-- Row A: tall feature + 2 regular -->
-        <div class="gallery-item tall span-2" data-label="Portrait"><img src="Portraitimages/DSC02937.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image40.jpg"  alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image69.jpg"  alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- Row A lower (col 3-4, filling tall) -->
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image72.jpg"  alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image84.jpg"  alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- Row B: 4 equal -->
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image125.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image132.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image151.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image233.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- Row C: wide + 2 -->
-        <div class="gallery-item span-2"      data-label="Portrait"><img src="Portraitimages/image300.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image313.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image389.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- Row D: 4 equal -->
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image405.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image451.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image463.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- Row E: wide closer -->
-        <div class="gallery-item span-2"      data-label="Portrait"><img src="Portraitimages/image489.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image534.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Portrait"><img src="Portraitimages/image550.jpg" alt="Portrait"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Portrait</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── Landscapes (17 images) ─── -->
-  <section id="landscapes" class="portfolio-section bg-alt">
-    <div class="gallery-wrap">
-      <div class="section-header reveal">
-        <span class="section-label">Landscapes</span>
-        <div class="section-label-line"></div>
-        <span class="section-count">17 images</span>
-        <span class="section-num">02</span>
-      </div>
-      <div class="gallery-grid" id="landscapeGrid">
-        <!-- Drone shots lead wide -->
-        <div class="gallery-item span-2"      data-label="Landscape"><img src="landscapeimage/DJI_0590.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DJI_0595-2.jpg"   alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item tall"        data-label="Landscape"><img src="landscapeimage/DSC02742.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- Fill next to tall -->
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC02594.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC02601.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC02606.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- second row fill (fills tall row 2) -->
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC02610.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC02619.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <!-- DSC05 series — wide shots -->
-        <div class="gallery-item span-3"      data-label="Landscape"><img src="landscapeimage/DSC05165.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC05170.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC05194.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item span-2"      data-label="Landscape"><img src="landscapeimage/DSC05218.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC05232.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Landscape"><img src="landscapeimage/DSC02858.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item span-2"      data-label="Landscape"><img src="landscapeimage/DSC05238.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item span-2"      data-label="Landscape"><img src="landscapeimage/DSC05291.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item span-2"      data-label="Landscape"><img src="landscapeimage/DSC05351.jpg"     alt="Landscape"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Landscape</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── Vehicles / Cars (8 images) ─── -->
-  <section id="vehicles" class="portfolio-section">
-    <div class="gallery-wrap">
-      <div class="section-header reveal">
-        <span class="section-label">Automotive</span>
-        <div class="section-label-line"></div>
-        <span class="section-count">8 images</span>
-        <span class="section-num">03</span>
-      </div>
-      <div class="gallery-grid" id="carsGrid">
-        <div class="gallery-item span-2 tall" data-label="Automotive"><img src="carimages/DSC04556.jpg"  alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Automotive"><img src="carimages/_DSC4161.jpg"   alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Automotive"><img src="carimages/_DSC4174.jpg"   alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Automotive"><img src="carimages/_DSC4208.jpg"   alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Automotive"><img src="carimages/image77.jpg"    alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item span-2"      data-label="Automotive"><img src="carimages/image85.jpg"    alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Automotive"><img src="carimages/image117.jpg"   alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Automotive"><img src="carimages/image124.jpg"   alt="Automotive"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Automotive</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── Product (6 images) ─── -->
-  <section id="product" class="portfolio-section bg-alt">
-    <div class="gallery-wrap">
-      <div class="section-header reveal">
-        <span class="section-label">Product &amp; Commercial</span>
-        <div class="section-label-line"></div>
-        <span class="section-count">6 images</span>
-        <span class="section-num">04</span>
-      </div>
-      <div class="gallery-grid" id="productGrid">
-        <div class="gallery-item span-2"      data-label="Product"><img src="productimages/DSC02904.jpg" alt="Product"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Product</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Product"><img src="productimages/DSC07513.jpg" alt="Product"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Product</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Product"><img src="productimages/DSC07514.jpg" alt="Product"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Product</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Product"><img src="productimages/DSC07819.jpg" alt="Product"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Product</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item span-2"      data-label="Product"><img src="productimages/DSC07966.jpg" alt="Product"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Product</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-        <div class="gallery-item"             data-label="Product"><img src="productimages/DSC08107.jpg" alt="Product"><button class="gallery-expand-btn"><i class="fas fa-expand-alt"></i></button><div class="gallery-item-label"><span>Product</span></div><div class="img-fallback"><i class="fas fa-image"></i></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── Services ─── -->
-  <div class="services-band">
-    <div style="max-width:1200px; margin:0 auto;">
-      <div class="section-header reveal" style="margin-bottom:3rem;">
-        <span class="section-label" style="color:var(--warm);">What I Offer</span>
-        <div class="section-label-line" style="background:linear-gradient(to right,rgba(201,169,110,0.4),transparent);"></div>
-        <span class="section-num" style="color:rgba(13,13,13,0.15);">Services</span>
-      </div>
-      <div class="services-grid">
-        <div class="service-card reveal reveal-d1">
-          <span class="service-bg-num">01</span>
-          <div class="service-icon"><i class="fas fa-user"></i></div>
-          <h3 class="service-title">Portrait Sessions</h3>
-          <p class="service-desc">Individual, couple, and family portraits. Studio and location shoots crafted to capture authentic expression and personality.</p>
-        </div>
-        <div class="service-card reveal reveal-d2">
-          <span class="service-bg-num">02</span>
-          <div class="service-icon"><i class="fas fa-mountain"></i></div>
-          <h3 class="service-title">Landscape &amp; Nature</h3>
-          <p class="service-desc">Fine art landscape photography for editorial, commercial, and interior décor. Utah and surrounding regions.</p>
-        </div>
-        <div class="service-card reveal reveal-d3">
-          <span class="service-bg-num">03</span>
-          <div class="service-icon"><i class="fas fa-car"></i></div>
-          <h3 class="service-title">Automotive</h3>
-          <p class="service-desc">Dynamic vehicle photography for dealerships, private sellers, and automotive brands. Motion and static setups available.</p>
-        </div>
-        <div class="service-card reveal reveal-d4">
-          <span class="service-bg-num">04</span>
-          <div class="service-icon"><i class="fas fa-box-open"></i></div>
-          <h3 class="service-title">Product &amp; Commercial</h3>
-          <p class="service-desc">Clean, high-impact product imagery for e-commerce, advertising, and brand campaigns. White and lifestyle backgrounds.</p>
+        <div class="tool-row">
+          <a class="card tool reveal" href="AI-portfolio.html#camera-roll-call">
+            <img src="img/ai/crc.jpg" alt="Camera Roll Call website" loading="lazy">
+            <div class="body">
+              <span class="pill pill-green"><span class="dot live"></span>iPhone app · Beta</span>
+              <h3>Camera Roll Call</h3>
+            </div>
+          </a>
+          <a class="card tool reveal" href="AI-portfolio.html">
+            <img src="img/ai/greenpawn.jpg" alt="Business website concept" loading="lazy">
+            <div class="body">
+              <span class="pill pill-blue">Apps &amp; AI</span>
+              <h3>Everything else →</h3>
+            </div>
+          </a>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- ─── Contact ─── -->
-  <section id="contact" class="contact-section">
-    <div class="contact-inner reveal">
-      <div class="contact-eyebrow">Available for Projects</div>
-      <h2>Let's Create<br><em style="font-style:italic; color:var(--warm-lt);">Something Remarkable</em></h2>
-      <p>Whether you're a brand, business, or individual looking for photography that elevates — I'd love to hear about your project.</p>
-      <div class="contact-btns">
-        <a href="mailto:curtis.hi95@gmail.com" class="btn-primary"><i class="fas fa-envelope"></i> Send an Email</a>
-        <a href="sms:8018157592"                class="btn-ghost"><i class="fas fa-comment"></i> Send a Text</a>
+  <!-- Portraits: small, at the end -->
+  <section class="section-tight" id="portraits" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom:1.2rem">
+        <div>
+          <h2 style="font-size:clamp(1.4rem,2.4vw,1.8rem)">Portraits, too</h2>
+          <p>Relaxed outdoor sessions for individuals, couples and friends. From $199.</p>
+        </div>
+        <a class="link-arrow" href="#contact" data-mail="Portrait session">Book a session →</a>
+      </div>
+    </div>
+    <div class="strip">
+      <figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image489.jpg" data-full="img/portrait/image489.jpg" alt="Golden-hour portrait by a fence" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image550.jpg" data-full="img/portrait/image550.jpg" alt="Black and white portrait of two friends" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image300.jpg" data-full="img/portrait/image300.jpg" alt="Two friends twirling on a porch" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+<figure class="ph" data-cat="portrait"><img src="img/portrait/thumb/image463.jpg" data-full="img/portrait/image463.jpg" alt="Laughing portrait in tall grass" loading="lazy" decoding="async"><figcaption>Portrait</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section" id="about" style="border-top:1px solid var(--line)">
+    <div class="wrap about">
+      <div class="about-photo reveal">
+        <img src="img/about/curtis.jpg" alt="Curtis Venn relaxing in an Anymaka hammock" loading="lazy" onerror="this.parentElement.style.display='none'">
+      </div>
+      <div>
+        <div class="eyebrow">About</div>
+        <h2>Hi, I'm Curtis.</h2>
+        <p>I'm a photographer in Salt Lake City. I shoot products, cars and the Utah landscapes on my doorstep, and I like work that has a job to do: a listing that needs to sell, a brand that needs to look as good as what it makes.</p>
+        <p>I'm also the person who builds the thing when the tool I want doesn't exist. That's how Resume Builder, Frame and an iPhone app in beta came about, built with AI and a lot of testing.</p>
+        <p>If you're a business that needs photos, a site, or both, or you just want to talk shop, get in touch.</p>
+        <div class="chips">
+          <span class="pill">Salt Lake City</span><span class="pill">Product &amp; automotive</span><span class="pill">Websites</span><span class="pill">Builds with AI</span>
+        </div>
+        <div class="hero-actions" style="margin-top:1.6rem">
+          <a class="btn btn-dark" href="#contact">Get in touch</a>
+          <a class="btn btn-ghost" href="https://www.instagram.com/curtis_venn/" target="_blank" rel="noopener">Instagram</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/curtis-venn" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ─── Footer ─── -->
-  <footer>
-    <div class="footer-logo">Curtis <span>Venn</span></div>
-    <p class="footer-copy">&copy; 2025 Curtis Venn. All rights reserved.</p>
-    <div class="footer-right">
-      <div class="footer-nav">
-        <a href="pricing.html">Pricing</a>
-        <a href="frame.html">Frame</a>
-        <a href="resumebuilder.html">Resume Builder</a>
-      </div>
-      <div class="footer-social">
-        <a href="https://www.instagram.com/curtis_venn/" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://www.linkedin.com/in/curtis-venn" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <div class="eyebrow" style="color:#e39a78">Contact</div>
+          <h2>Got something to sell?</h2>
+          <p>Tell me what it is, roughly when, and where the photos will be used. I'll reply with a price and a couple of dates.</p>
+        </div>
+        <div class="contact-actions">
+          <button type="button" data-reveal="email"><span>Email</span><span>Show email</span></button>
+          <button type="button" data-reveal="phone"><span>Text</span><span>Show number</span></button>
+          <a href="https://www.instagram.com/curtis_venn/" target="_blank" rel="noopener"><span>Instagram</span><span>@curtis_venn</span></a>
+          <a href="https://www.linkedin.com/in/curtis-venn" target="_blank" rel="noopener"><span>LinkedIn</span><span>curtis-venn</span></a>
+        </div>
       </div>
     </div>
-  </footer>
+  </section>
+</main>
 
-  <!-- ─── Modal ─── -->
-  <div class="modal-overlay" id="modal">
-    <button class="modal-close" id="modalClose"><i class="fas fa-times"></i> <span>Close</span></button>
-    <button class="modal-nav prev" id="modalPrev"><i class="fas fa-chevron-left"></i></button>
-    <img class="modal-img" id="modalImg" src="" alt="Expanded photo">
-    <button class="modal-nav next" id="modalNext"><i class="fas fa-chevron-right"></i></button>
-    <div class="modal-counter" id="modalCounter"></div>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 Curtis Venn · Salt Lake City</span>
+    <ul class="footer-links">
+      <li><a href="resumebuilder.html">Resume Builder</a></li>
+      <li><a href="frame.html">Frame</a></li>
+      <li><a href="AI-portfolio.html">Apps &amp; AI</a></li>
+      <li><a href="pricing.html">Pricing</a></li>
+      <li><a href="https://www.instagram.com/curtis_venn/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.linkedin.com/in/curtis-venn" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
   </div>
+</footer>
 
-  <script>
-    /* ─── Navbar scroll ─── */
-    const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-      navbar.classList.toggle('scrolled', window.scrollY > 60);
-    }, { passive: true });
 
-    /* ─── Hero BG ─── */
-    window.addEventListener('load', () => {
-      document.getElementById('heroBg').classList.add('loaded');
-    });
-
-    /* ─── Hamburger ─── */
-    const hamburger  = document.getElementById('hamburger');
-    const mobileMenu = document.getElementById('mobileMenu');
-    hamburger.addEventListener('click', () => {
-      hamburger.classList.toggle('open');
-      mobileMenu.classList.toggle('open');
-    });
-    document.querySelectorAll('.ml').forEach(a => {
-      a.addEventListener('click', () => {
-        hamburger.classList.remove('open');
-        mobileMenu.classList.remove('open');
-      });
-    });
-
-    /* ─── Broken image fallback ─── */
-    document.querySelectorAll('.gallery-item img').forEach(img => {
-      img.addEventListener('error', () => img.classList.add('broken'));
-    });
-
-    /* ─── Scroll Reveal ─── */
-    const revealObs = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
-
-    /* ─── Gallery stagger on scroll ─── */
-    const gridObs = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.querySelectorAll('.gallery-item').forEach((item, i) => {
-          setTimeout(() => {
-            item.style.opacity = '1';
-            item.style.transform = 'translateY(0)';
-          }, i * 55);
-        });
-        gridObs.unobserve(entry.target);
-      });
-    }, { threshold: 0.04 });
-    document.querySelectorAll('.gallery-grid').forEach(grid => {
-      grid.querySelectorAll('.gallery-item').forEach(item => {
-        item.style.opacity = '0';
-        item.style.transform = 'translateY(18px)';
-        item.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
-      });
-      gridObs.observe(grid);
-    });
-
-    /* ─── Modal ─── */
-    const modal    = document.getElementById('modal');
-    const modalImg = document.getElementById('modalImg');
-    const counter  = document.getElementById('modalCounter');
-    let allImgs = [];
-    let currentIdx = 0;
-
-    function buildList() {
-      allImgs = Array.from(document.querySelectorAll('.gallery-item img'))
-        .filter(img => !img.classList.contains('broken'))
-        .map(img => img.src);
-    }
-    buildList();
-
-    function updateCounter() {
-      counter.textContent = `${currentIdx + 1} / ${allImgs.length}`;
-    }
-
-    function openModal(src) {
-      buildList(); // refresh in case broken images were detected
-      currentIdx = allImgs.indexOf(src);
-      if (currentIdx === -1) currentIdx = 0;
-      modalImg.src = src;
-      updateCounter();
-      modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeModal() {
-      modal.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    function showImage(idx) {
-      if (!allImgs.length) return;
-      currentIdx = ((idx % allImgs.length) + allImgs.length) % allImgs.length;
-      modalImg.style.opacity = '0';
-      setTimeout(() => {
-        modalImg.src = allImgs[currentIdx];
-        modalImg.style.opacity = '1';
-        updateCounter();
-      }, 160);
-    }
-
-    document.querySelectorAll('.gallery-item').forEach(item => {
-      item.addEventListener('click', e => {
-        if (e.target.closest('.gallery-expand-btn') || !item.querySelector('img').classList.contains('broken')) {
-          openModal(item.querySelector('img').src);
-        }
-      });
-    });
-    document.getElementById('modalClose').addEventListener('click', closeModal);
-    document.getElementById('modalPrev').addEventListener('click', () => showImage(currentIdx - 1));
-    document.getElementById('modalNext').addEventListener('click', () => showImage(currentIdx + 1));
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', e => {
-      if (!modal.classList.contains('open')) return;
-      if (e.key === 'Escape')      closeModal();
-      if (e.key === 'ArrowLeft')   showImage(currentIdx - 1);
-      if (e.key === 'ArrowRight')  showImage(currentIdx + 1);
-    });
-  </script>
+<script src="assets/site.js"></script>
 </body>
 </html>

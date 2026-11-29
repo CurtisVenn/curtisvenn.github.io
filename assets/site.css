@@ -252,3 +252,35 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.2; }
 
 /* Pills inside grid card bodies shouldn't stretch */
 .body > .pill, .note > .pill { justify-self: start; align-self: flex-start; }
+
+/* ─── Instagram in the nav ─── */
+.nav-ig {
+  display: inline-flex; align-items: center; gap: 0.4rem; flex: 0 0 auto;
+  text-decoration: none; font-size: 0.85rem; font-weight: 600; color: var(--ink);
+  padding: 0.4rem 0.75rem 0.4rem 0.5rem; border-radius: 999px; border: 1.5px solid var(--line-2);
+  transition: border-color .15s, color .15s, background .15s;
+}
+.nav-ig:hover { border-color: var(--accent); color: var(--accent); }
+.nav-ig svg { width: 20px; height: 20px; }
+@media (max-width: 860px) {
+  .nav-ig { margin-left: auto; padding: 0; width: 42px; height: 38px; justify-content: center; border-radius: 8px; }
+  .nav-ig span { display: none; }
+  .nav-toggle { margin-left: 0.5rem; }
+}
+
+/* ─── Click-to-reveal contact ─── */
+.contact-actions button {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
+  padding: 1rem 1.2rem; border-radius: 12px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1); color: #fff; font: 500 1rem var(--font); cursor: pointer; text-align: left;
+  transition: background .15s;
+}
+.contact-actions button:hover { background: rgba(255,255,255,0.12); }
+.contact-actions button span:last-child { color: #e39a78; font-size: 0.85rem; font-weight: 600; }
+.contact-actions .copy { flex: 0 0 auto; background: none; border: 0; padding: 0; width: auto; color: #bdb6ab; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 3px; }
+.contact-actions .contact-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding: 1rem 1.2rem; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-weight: 500;
+}
+.contact-actions .revealed { display: flex; align-items: center; gap: 0.8rem; }
+.contact-actions .revealed a { all: unset; cursor: pointer; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

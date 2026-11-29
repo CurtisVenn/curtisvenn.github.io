@@ -110,3 +110,41 @@
     $$('.reveal').forEach(el => el.classList.add('in'));
   }
 })();
+
+/* Click-to-reveal contact details.
+   The address and number never appear in the HTML; they're assembled here only when asked for. */
+(function () {
+  const dec = a => a.map(c => String.fromCharCode(c - 3)).join('');
+  const C = {
+    email: () => dec([102,120,117,119,108,118,49,107,108,60,56]) + '@' + dec([106,112,100,108,111,49,102,114,112]),
+    phone: () => dec([59,51,52]) + '-' + dec([59,52,56]) + '-' + dec([58,56,60,53]),
+  };
+  const mailto = subject => 'mailto:' + C.email() + (subject ? '?subject=' + encodeURIComponent(subject) : '');
+
+  // Quote buttons: <a data-mail="Product shoot" href="#contact"> open the email app directly
+  document.querySelectorAll('[data-mail]').forEach(a => {
+    a.addEventListener('click', e => { e.preventDefault(); window.location.href = mailto(a.dataset.mail); });
+  });
+
+  // Reveal buttons: <button data-reveal="email|phone">
+  document.querySelectorAll('[data-reveal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.reveal;
+      const value = kind === 'email' ? C.email() : C.phone();
+      const href = kind === 'email' ? mailto(btn.dataset.subject) : 'sms:' + value.replace(/-/g, '');
+      const label = btn.querySelector('span').textContent;
+      const row = document.createElement('div');
+      row.className = 'contact-row';
+      row.innerHTML = '<span></span><span class="revealed"><a></a><button type="button" class="copy">Copy</button></span>';
+      row.firstChild.textContent = label;
+      const link = row.querySelector('a');
+      link.href = href; link.textContent = value;
+      row.querySelector('.copy').addEventListener('click', e => {
+        const done = () => { e.target.textContent = 'Copied'; };
+        if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, () => {}); else done();
+      });
+      btn.replaceWith(row);
+      link.focus();
+    });
+  });
+})();
