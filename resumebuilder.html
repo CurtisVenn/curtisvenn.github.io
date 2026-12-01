@@ -466,7 +466,14 @@
         opacity: 1 !important;
       }
       #resumePreview * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .is-ios #resumePreview > * { min-height: 0 !important; }
     }
+    #pdfReady { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 120;
+      display: none; align-items: center; gap: 0.6rem; background: var(--ink); color: #fff; padding: 0.55rem 0.6rem 0.55rem 1rem;
+      border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); font-size: 0.85rem; white-space: nowrap; }
+    #pdfReady.show { display: flex; }
+    #pdfReady button { background: var(--accent); color: #fff; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 999px; }
+    #pdfReady .x { background: transparent; padding: 0.45rem 0.5rem; opacity: 0.7; }
   </style>
 </head>
 
@@ -670,6 +677,7 @@
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="pdfReady" role="status" aria-live="polite"><span>Your PDF is ready</span><button type="button" id="pdfShareBtn">Share / Print</button><button type="button" class="x" id="pdfReadyClose" aria-label="Close">✕</button></div>
 
 <script>
 /* =====================================================
@@ -1884,85 +1892,201 @@ function pageBreaks(page, totalH) {
   return breaks;
 }
 
+/* Characters the built-in PDF font can encode (Windows-1252). Anything else is swapped for a
+   close ASCII stand-in so the invisible text layer never contains garbage. */
+const PDF_SAFE = /[ -~ -ÿ€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/;
+const pdfText = t => Array.from(t.replace(/[→›»]/g, '>').replace(/[←‹«]/g, '<').replace(/[▸▶◆●○✓✔]/g, '-'))
+  .map(ch => PDF_SAFE.test(ch) ? ch : ' ').join('').replace(/\s+/g, ' ').trim();
+
+/* Every run of words on the page, with its position in page pixels, plus link areas.
+   Measured on the live preview (scaled on screen), then converted back to true page size. */
+function textRuns(page) {
+  const box = page.getBoundingClientRect();
+  const scale = box.width / PAGE_W || 1;
+  const runs = [], links = [];
+  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const cs = getComputedStyle(node.parentElement);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const upper = cs.textTransform === 'uppercase';
+    const fontPx = parseFloat(cs.fontSize);
+    const bold = parseInt(cs.fontWeight, 10) >= 600;
+    let run = null;
+    const re = /\S+/g;
+    for (let m = re.exec(node.nodeValue); m; m = re.exec(node.nodeValue)) {
+      range.setStart(node, m.index);
+      range.setEnd(node, m.index + m[0].length);
+      const r = range.getClientRects()[0];
+      if (!r || !r.width) continue;
+      const x = (r.left - box.left) / scale, y = (r.top - box.top) / scale;
+      const w = r.width / scale, h = r.height / scale;
+      const word = upper ? m[0].toUpperCase() : m[0];
+      if (run && Math.abs(run.y - y) < h * 0.5) { run.text += ' ' + word; run.right = x + w; }
+      else {
+        if (run) runs.push(run);
+        run = { text: word, x, y, right: x + w, h, fontPx, bold };
+      }
+    }
+    if (run) runs.push(run);
+  }
+  $$('a[href]', page).forEach(a => {
+    const r = a.getBoundingClientRect();
+    if (r.width) links.push({ url: a.href, x: (r.left - box.left) / scale, y: (r.top - box.top) / scale, w: r.width / scale, h: r.height / scale });
+  });
+  return { runs, links };
+}
+
+/* Builds the PDF: a sharp picture of each page (so it looks exactly like the preview) with an
+   invisible, selectable text layer on top (so applicant-tracking software can read it) and
+   clickable links. Returns { pdf, filename, pages }. */
+async function buildPdf() {
+  await loadPdfLibs();
+  renderPreview();
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  const page = $('#resumePreview');
+  const totalH = Math.max(PAGE_H, Math.ceil(page.scrollHeight));
+  const breaks = pageBreaks(page, totalH);
+  const { runs, links } = textRuns(page);
+  const SCALE = 2;
+
+  // Photograph a clean copy of the page: true Letter width, no zoom, nothing around it.
+  // This happens inside html2canvas's own copy of the document, so the app layout, scroll
+  // position and screen size can't crop or shift it.
+  const canvas = await html2canvas(page, {
+    scale: SCALE,
+    backgroundColor: '#ffffff',
+    useCORS: true,
+    logging: false,
+    width: PAGE_W, height: totalH,
+    windowWidth: PAGE_W, windowHeight: totalH,
+    scrollX: 0, scrollY: 0, x: 0, y: 0,
+    onclone: doc => {
+      const el = doc.getElementById('resumePreview');
+      doc.body.replaceChildren(el);
+      doc.documentElement.style.cssText = 'margin:0;padding:0;background:#fff;';
+      doc.body.style.cssText = 'margin:0;padding:0;background:#fff;display:block;min-height:0;';
+      el.style.cssText += ';position:relative;top:0;left:0;transform:none;box-shadow:none;border-radius:0;' +
+        `width:${PAGE_W}px;min-height:${PAGE_H}px;opacity:1;margin:0;`;
+    },
+  });
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait', compress: true });
+  const PT_W = pdf.internal.pageSize.getWidth(), PT_H = pdf.internal.pageSize.getHeight();
+  const k = PT_W / PAGE_W;   // points per page pixel
+
+  let from = 0;
+  breaks.forEach((to, i) => {
+    const sliceH = Math.min(PAGE_H, to - from);
+    const slice = document.createElement('canvas');
+    slice.width = canvas.width;
+    slice.height = Math.round(sliceH * SCALE);
+    const ctx = slice.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, slice.width, slice.height);
+    ctx.drawImage(canvas, 0, Math.round(from * SCALE), canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+    if (i > 0) pdf.addPage();
+    pdf.addImage(slice.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, PT_W, sliceH * k, undefined, 'FAST');
+
+    // Invisible text layer for this page, each run stretched to sit exactly over its picture.
+    runs.filter(r => r.y >= from - 1 && r.y < to - 1).forEach(r => {
+      const text = pdfText(r.text);
+      if (!text) return;
+      pdf.setFont('helvetica', r.bold ? 'bold' : 'normal');
+      pdf.setFontSize(r.fontPx * k);
+      const natural = pdf.getTextWidth(text);
+      const want = (r.right - r.x) * k;
+      const hs = natural > 0 ? Math.min(3, Math.max(0.3, want / natural)) : 1;
+      pdf.text(text, r.x * k, (r.y - from + r.h * 0.78) * k, { renderingMode: 'invisible', horizontalScale: hs });
+    });
+    links.filter(l => l.y >= from - 1 && l.y < to - 1).forEach(l => {
+      pdf.link(l.x * k, (l.y - from) * k, l.w * k, l.h * k, { url: l.url });
+    });
+    from = to;
+  });
+  pdf.setPage(breaks.length);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(6);
+  pdf.setTextColor(190);
+  pdf.text('Generated via curtisvenn.com', PT_W - 10, PT_H - 6, { align: 'right' });
+
+  const name = ($('#inputName').value || 'resume').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') || 'resume';
+  pdf.setProperties({ title: `${$('#inputName').value || 'Resume'} — Resume`, creator: 'curtisvenn.com Resume Builder' });
+  return { pdf, filename: `${name}.pdf`, pages: breaks.length };
+}
+
+function setBusy(btn, busy, idleHtml) {
+  btn.disabled = busy;
+  btn.innerHTML = busy ? `<span class="spin">⟳</span> Generating…` : idleHtml;
+}
+
 async function downloadPDF() {
   if (!hasContent(getFields())) { toast('Add some content first'); return; }
-
   const btn = $('#downloadBtn');
-  btn.disabled = true;
-  btn.innerHTML = `<span class="spin">⟳</span> Generating…`;
-
+  setBusy(btn, true);
   try {
-    await loadPdfLibs();
-    renderPreview();
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-    const page = $('#resumePreview');
-    const totalH = Math.max(PAGE_H, Math.ceil(page.scrollHeight));
-    const breaks = pageBreaks(page, totalH);
-    const SCALE = 2;
-
-    // Photograph a clean copy of the page: true Letter width, no zoom, nothing around it.
-    // This happens inside html2canvas's own copy of the document, so the app layout, scroll
-    // position and screen size can't crop or shift it (the cause of the old half-page bug).
-    const canvas = await html2canvas(page, {
-      scale: SCALE,
-      backgroundColor: '#ffffff',
-      useCORS: true,
-      logging: false,
-      width: PAGE_W, height: totalH,
-      windowWidth: PAGE_W, windowHeight: totalH,
-      scrollX: 0, scrollY: 0, x: 0, y: 0,
-      onclone: doc => {
-        const el = doc.getElementById('resumePreview');
-        doc.body.replaceChildren(el);
-        doc.documentElement.style.cssText = 'margin:0;padding:0;background:#fff;';
-        doc.body.style.cssText = 'margin:0;padding:0;background:#fff;display:block;min-height:0;';
-        el.style.cssText += ';position:relative;top:0;left:0;transform:none;box-shadow:none;border-radius:0;' +
-          `width:${PAGE_W}px;min-height:${PAGE_H}px;opacity:1;margin:0;`;
-      },
-    });
-
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait', compress: true });
-    const PT_W = pdf.internal.pageSize.getWidth(), PT_H = pdf.internal.pageSize.getHeight();
-    const ptPerPx = PT_W / PAGE_W;
-
-    let from = 0;
-    breaks.forEach((to, i) => {
-      const sliceH = Math.min(PAGE_H, to - from);
-      const slice = document.createElement('canvas');
-      slice.width = canvas.width;
-      slice.height = Math.round(sliceH * SCALE);
-      const ctx = slice.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(canvas, 0, Math.round(from * SCALE), canvas.width, slice.height, 0, 0, canvas.width, slice.height);
-      if (i > 0) pdf.addPage();
-      pdf.addImage(slice.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, PT_W, sliceH * ptPerPx, undefined, 'FAST');
-      from = to;
-    });
-    pdf.setPage(breaks.length);
-    pdf.setFontSize(6);
-    pdf.setTextColor(190);
-    pdf.text('Generated via curtisvenn.com', PT_W - 10, PT_H - 6, { align: 'right' });
-
-    const name = ($('#inputName').value || 'resume').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') || 'resume';
-    pdf.setProperties({ title: `${$('#inputName').value || 'Resume'} — Resume`, creator: 'curtisvenn.com Resume Builder' });
-    pdf.save(`${name}.pdf`);
-    toast(breaks.length > 1 ? `PDF downloaded (${breaks.length} pages)` : 'PDF downloaded');
+    const { pdf, filename, pages } = await buildPdf();
+    pdf.save(filename);
+    toast(pages > 1 ? `PDF downloaded (${pages} pages)` : 'PDF downloaded');
   } catch (e) {
     console.error(e);
-    toast('Couldn’t generate the PDF — try Print / Save as text PDF');
+    toast('Couldn’t generate the PDF — try Print / Save as PDF');
   } finally {
-    btn.disabled = false;
-    btn.innerHTML = `${DOWNLOAD_SVG} Download PDF`;
+    setBusy(btn, false, `${DOWNLOAD_SVG} Download PDF`);
   }
 }
 
-function printResume() {
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPadOS reports as a Mac
+if (IS_IOS) document.documentElement.classList.add('is-ios');
+
+let readyPdf = null;
+async function sharePdf() {
+  if (!readyPdf) return;
+  const { pdf, filename } = readyPdf;
+  const file = new File([pdf.output('blob')], filename, { type: 'application/pdf' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename.replace(/\.pdf$/, '') });
+      $('#pdfReady').classList.remove('show');
+      return true;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return true;          // you closed the share sheet
+    if (!e || e.name !== 'NotAllowedError') console.warn(e);
+    return false;                                            // needs a fresh tap: keep the "ready" bar up
+  }
+  pdf.save(filename);                                        // no share sheet: plain download instead
+  $('#pdfReady').classList.remove('show');
+  return true;
+}
+
+async function printResume() {
   if (!hasContent(getFields())) { toast('Add some content first'); return; }
-  toast('Choose “Save as PDF” as the destination, and turn on “Background graphics”');
-  setTimeout(() => window.print(), 350);
+  if (!IS_IOS) {
+    toast('Choose “Save as PDF” as the destination, and turn on “Background graphics”');
+    setTimeout(() => window.print(), 350);
+    return;
+  }
+  // iPhone/iPad printing adds its own margins and can push a full-page resume onto a second
+  // sheet, so print the finished PDF instead: exactly one Letter page, same as the preview.
+  const btn = $('#printBtn');
+  const idle = btn.innerHTML;
+  setBusy(btn, true);
+  try {
+    readyPdf = await buildPdf();
+    const shared = await sharePdf();
+    if (!shared) $('#pdfReady').classList.add('show');      // Safari wants a fresh tap to open the share sheet
+  } catch (e) {
+    console.error(e);
+    toast('Couldn’t make the PDF — try Download PDF');
+  } finally {
+    setBusy(btn, false, idle);
+  }
 }
 
 /* =====================================================
@@ -1986,6 +2110,9 @@ $('#skillInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.p
 $('#aiSummaryBtn').addEventListener('click', generateSummary);
 $('#downloadBtn').addEventListener('click', downloadPDF);
 $('#printBtn').addEventListener('click', printResume);
+$('#pdfShareBtn').addEventListener('click', sharePdf);
+$('#pdfReadyClose').addEventListener('click', () => $('#pdfReady').classList.remove('show'));
+if (IS_IOS) $('#printBtn').lastChild.textContent = ' Print / Share PDF';
 $('#fitBtn').addEventListener('click', toggleFit);
 $('#clearBtn').addEventListener('click', clearAll);
 $('#loadSampleBtn').addEventListener('click', () => loadSampleData(true));
