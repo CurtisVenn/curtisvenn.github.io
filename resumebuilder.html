@@ -503,7 +503,7 @@
 
       <div style="padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--sidebar-border);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-          <h1 style="font-family: var(--display); color: var(--ink); font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em;">Resume Builder</h1>
+          <h1 id="rbTitle" style="font-family: var(--display); color: var(--ink); font-size: 1.3rem; font-weight: 650; letter-spacing: -0.02em; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">Resume Builder</h1>
           <div id="saveIndicator" aria-live="polite">
             <div class="save-dot"></div>
             <span>Saved</span>
@@ -670,7 +670,7 @@
         <div id="pageFrame">
           <div id="resumePreview"></div>
         </div>
-        <p class="preview-footnote" style="text-align: center; font-size: 0.68rem; color: var(--muted); margin-top: 0.75rem; font-family: 'DM Mono', monospace;">curtisvenn.com • resume builder</p>
+        <p class="preview-footnote" id="creditFootnote" style="text-align: center; font-size: 0.68rem; color: var(--muted); margin-top: 0.75rem; font-family: 'DM Mono', monospace;">curtisvenn.com • resume builder</p>
       </div>
     </div>
 
@@ -2008,14 +2008,16 @@ async function buildPdf() {
     });
     from = to;
   });
-  pdf.setPage(breaks.length);
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(6);
-  pdf.setTextColor(190);
-  pdf.text('Generated via curtisvenn.com', PT_W - 10, PT_H - 6, { align: 'right' });
+  if (showCredit) {
+    pdf.setPage(breaks.length);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(6);
+    pdf.setTextColor(190);
+    pdf.text('Generated via curtisvenn.com', PT_W - 10, PT_H - 6, { align: 'right' });
+  }
 
   const name = ($('#inputName').value || 'resume').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') || 'resume';
-  pdf.setProperties({ title: `${$('#inputName').value || 'Resume'} — Resume`, creator: 'curtisvenn.com Resume Builder' });
+  pdf.setProperties({ title: `${$('#inputName').value || 'Resume'} — Resume`, creator: showCredit ? 'curtisvenn.com Resume Builder' : '' });
   return { pdf, filename: `${name}.pdf`, pages: breaks.length };
 }
 
@@ -2167,6 +2169,28 @@ $('#aiSummaryBtn').title = AI_ENDPOINT ? 'Generate a summary with AI' : 'Write a
 
 if (!loadFromStorage()) loadSampleData(false);
 else renderAll();
+
+/* Easter egg: tap the "Resume Builder" title 5 times quickly to remove (or bring back) the
+   "Generated via curtisvenn.com" credit. Remembered in this browser only. */
+const CREDIT_KEY = 'cv_rb_credit';
+let showCredit = true;
+try { showCredit = localStorage.getItem(CREDIT_KEY) !== 'off'; } catch (e) {}
+function applyCredit() { $('#creditFootnote').hidden = !showCredit; }
+applyCredit();
+(() => {
+  let taps = [];
+  $('#rbTitle').addEventListener('click', () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2000).concat(now);   // all 5 taps within 2 seconds
+    if (taps.length < 5) return;
+    taps = [];
+    showCredit = !showCredit;
+    try { localStorage.setItem(CREDIT_KEY, showCredit ? 'on' : 'off'); } catch (e) {}
+    applyCredit();
+    toast(showCredit ? 'Credit is back on. Thanks for the shout-out!'
+                     : '🤫 Secret unlocked: your PDFs won’t mention curtisvenn.com');
+  });
+})();
 
 /* Site nav: mobile menu */
 (() => {
